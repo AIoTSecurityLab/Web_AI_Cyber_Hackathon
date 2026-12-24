@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hackathon
+      POSTGRES_USER: hackathon_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ใส่ POSTGRES_PASSWORD ในไฟล์ .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?ใส่ APP_DB_PASSWORD ในไฟล์ .env}
+    ports:
+      - "127.0.0.1:5433:5432" # เปิดเฉพาะในเครื่องตัวเอง
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U hackathon_owner -d hackathon"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:

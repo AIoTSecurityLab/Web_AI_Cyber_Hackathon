@@ -1,0 +1,177 @@
+/* สไตล์หน้าสมัครรอบ Online */
+#reg{--g:max(22px,calc(50vw - 840px));--tk:var(--lavender);--pop:cubic-bezier(.25,1.6,.45,1);--out:cubic-bezier(.16,1,.3,1);min-height:100svh}
+#reg button{font-family:'Anuphan',sans-serif;cursor:pointer;border-radius:0}
+.hdr{position:sticky;top:0;z-index:5;background:var(--void)}
+.rbar{display:flex;justify-content:space-between;align-items:center;height:62px;padding:0 var(--g);font-weight:600} .rbar a,.rbar button{padding:10px 0} .rbar span{display:flex;gap:28px;align-items:center} .rbar .d{font-size:21px} .rbar a:hover,.rbar button:hover{color:var(--cyan)} .rbar button{background:none;border:0;color:var(--lavender);font-size:17px;font-weight:500}
+.rl{display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0 var(--g) 14px}
+.rl button{width:100%;min-height:44px;background:none;border:0;padding:0 0 10px;text-align:left;color:var(--lavender);font-size:17px;font-weight:500;position:relative;transition:color .15s}
+.rl button::before,.rl button::after{content:'';position:absolute;left:0;right:0;bottom:0;height:6px;border:2px solid var(--purple);box-sizing:border-box} .rl button::after{background:var(--purple);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--out)}
+.rl .dn button::after{transform:none} .rl .on button{color:var(--cyan);font-weight:700} .rl .on button::before,.rl .on button::after{border-color:var(--cyan)} .rl .on button::after{background:var(--cyan);transform:scaleX(var(--k,.5))}
+.rl button:disabled{cursor:default} .rl button:not(:disabled):hover{color:var(--cyan)}
+.wz{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);--hh:calc(100svh - 120px);min-height:var(--hh)}
+.stg{position:sticky;top:120px;height:var(--hh);overflow:clip;box-sizing:border-box;padding:clamp(20px,4svh,48px) 30px 0 var(--g);display:flex;flex-direction:column;align-self:start;border-bottom:0}
+.cap{font-size:clamp(34px,min(3.7vw,7svh),70px);position:relative;z-index:2;transition:color .2s .35s} .stg.insp .cap{color:var(--void)}
+.hs{flex:1;min-height:0;width:100%;overflow:visible;margin-top:12px;display:block}
+.gh{transition:visibility 0s .3s} .gh.off{visibility:hidden}
+.pt{transition:transform .5s var(--pop)} .pt:not(.in){visibility:hidden;transition:none}
+.p-base:not(.in){transform:translateX(900px)} .p-base{transition:transform .85s var(--out)} .wh{transform-box:fill-box;transform-origin:center;transition:transform .95s var(--out)} .p-base:not(.in) .wh{transform:rotate(720deg);transition:none}
+.p-leg2:not(.in),.p-leg4:not(.in){transform:translateY(-330px)} .p-leg2,.p-leg4{transition:transform .45s cubic-bezier(.5,0,.6,1.35)}
+.p-head{transform-origin:240px 170px} .p-head:not(.in){transform:translate(-60px,-240px) rotate(-38deg)}
+.p-tail{transform-origin:650px 262px} .p-tail:not(.in){transform:rotate(-95deg)}
+.fill{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform .22s var(--out)}
+.mane polygon,.tkf{fill:var(--tk);transition:fill .25s} #stg .mane polygon{transform-box:fill-box;transform-origin:0% 60%;transform:scale(0);transition:transform .35s var(--pop),fill .25s;transition-delay:calc(var(--i)*60ms),0s} #stg .mane.in polygon{transform:none}
+.wipe{transform:translateX(3000px);transition:none} .insp .wipe{transform:none;transition:transform .95s cubic-bezier(.6,0,.2,1)}
+.crew{transform:translate(var(--cx),700px) scale(1.75);visibility:hidden} .insp .crew.in{visibility:visible;transform:translate(var(--cx),372px) scale(1.75);transition:transform .5s var(--pop) calc(.55s + var(--i)*.1s)}
+#rf{background:var(--lavender);color:var(--void);display:flex;flex-direction:column;min-width:0;min-height:var(--hh);overflow:clip}
+.sts{display:grid;flex:1;min-width:0} .st{grid-area:1/1;background:var(--lavender);min-width:0;padding:clamp(28px,5svh,60px) max(28px,4.4vw) 40px;box-sizing:border-box;max-width:900px;width:100%}
+.st h1{font-size:clamp(34px,min(3.7vw,7svh),70px);margin-bottom:clamp(18px,3svh,32px);outline:0}
+.f{min-width:0} .f label,.gr legend{display:block;font-weight:600;font-size:18px} .hint{margin:0 0 12px;font-size:19px} .f label+.hint{font-size:17px;font-weight:500;margin:2px 0 0}
+#rf input:not([type=radio]):not([type=file]),#rf textarea{display:block;width:100%;box-sizing:border-box;height:56px;margin-top:6px;padding:0 14px;border:2px solid var(--void);border-radius:0;background:var(--lavender);color:var(--void);font:500 18px 'Anuphan',sans-serif;box-shadow:inset 0 0 0 0 var(--purple);transition:box-shadow .2s var(--out)}
+#rf textarea{height:auto;padding:14px 16px;line-height:1.6;resize:vertical;min-height:190px;font-size:19px;margin:0} #rf ::placeholder{color:var(--void);opacity:1;font-weight:400}
+#rf input:not([type=radio]):not([type=file]):focus,#rf textarea:focus{outline:0;box-shadow:inset 0 -7px 0 0 var(--purple)}
+#rf .bad input:not([type=radio]),#rf .bad textarea{box-shadow:inset 9px 0 0 var(--magenta)}
+.e{margin:6px 0 0;font-weight:600;font-size:16px;display:flex;gap:8px;align-items:baseline} .e:empty{display:none} .e:not(:empty)::before{content:'';flex:none;width:11px;height:11px;background:var(--magenta);outline:2px solid var(--void)}
+#rf .bad input:not([type=radio]):focus,#rf .bad textarea:focus{box-shadow:inset 9px 0 0 var(--magenta),inset 0 -7px 0 0 var(--purple)}
+.ct{display:flex;justify-content:space-between;gap:20px;font-size:16px;font-weight:600;margin-top:8px} .ct .e{margin:0} .ct span{margin-left:auto;font-variant-numeric:tabular-nums}
+.tk{display:grid;grid-template-columns:1fr 1fr;gap:12px} .tk input,.gr input{position:absolute;opacity:0;inset:0} .tk label,.gr label{position:relative}
+.tk span{display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(120px,21svh,190px);background:var(--c);border:2px solid var(--void);padding:16px 20px;cursor:pointer;line-height:1.35;box-sizing:border-box;transition:transform .16s var(--out),background .15s,color .15s,box-shadow .16s var(--out)} .tk b{font-size:clamp(23px,2.1vw,34px);line-height:1.2}
+.tk label:hover span,.gr label:hover span{transform:translate(-4px,-4px);box-shadow:4px 4px 0 var(--void)} .tk label:active span,.gr label:active span,.ln:active{transform:none!important;box-shadow:none!important}
+.tk input:checked+span{background:var(--void);color:var(--c)} .gr input:checked+span{background:var(--void);color:var(--lavender)}
+#rf input:focus-visible+span,#rf button:focus-visible,#reg button:focus-visible{outline:4px solid var(--purple);outline-offset:3px}
+.mb{border-top:2px solid var(--void);margin-top:28px;padding-top:18px} .mb h3{margin:0 0 12px;font-size:23px} .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gr{border:0;margin:0;padding:0} .gr legend{padding:0;margin-bottom:6px} .gr label{display:inline-block;margin-right:10px} .gr span{display:flex;align-items:center;justify-content:center;height:56px;width:96px;box-sizing:border-box;border:2px solid var(--void);background:var(--lavender);transition:transform .16s var(--out),box-shadow .16s var(--out)}
+.ln{margin-top:24px;min-height:50px;padding:0 24px;background:var(--lavender);color:var(--void);border:2px solid var(--void);font-weight:600;font-size:18px;transition:background .15s,color .15s} .ln:hover{background:var(--void);color:var(--lavender)}
+.cl{display:flex;align-items:center;justify-content:space-between;gap:20px;border:2px solid var(--void);padding:22px 24px}
+.cl{justify-content:flex-start;margin-top:20px;background:var(--void);color:var(--cyan);font-size:22px} .cl svg{width:34px;flex:none;fill:var(--cyan)}
+#sum{margin:0;font-size:18px} #sum div{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:16px;padding:12px 0;border-top:2px solid var(--void);align-items:baseline} #sum dd{margin:0;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden} #sum button{background:none;border:0;border-bottom:2px solid var(--void);font-size:17px;font-weight:600;color:var(--void);padding:8px 2px} #sum button:hover{background:var(--void);color:var(--lavender)} .nt{font-size:16px;margin:16px 0 0}
+.ac{display:flex} .ac button{border:0;height:84px;display:flex;align-items:center;background:var(--void);color:var(--cyan)}
+.bk{width:108px;justify-content:center;border-right:2px solid var(--lavender)!important} .bk .ar{transform:scaleX(-1)} .nx{flex:1;justify-content:space-between;padding:0 34px;font-size:25px;font-weight:700}
+.ac button:hover{background:var(--cyan);color:var(--void)} .ac button:disabled{background:var(--void);color:var(--lavender);cursor:default}
+.ar{width:64px;height:32px;fill:none;stroke:currentColor;stroke-width:5;overflow:visible;flex:none} .ar .sh{transform-origin:56px 16px;transform:scaleX(.55);transition:transform .3s var(--out)} .ar .hd{transition:transform .3s var(--out)} button:hover>.ar .sh{transform:scaleX(1.15)} button:active>.ar{translate:6px 0} .bk:active>.ar{translate:-6px 0}
+.fly{position:fixed;transform-origin:0 0;z-index:30;width:92px;height:66px;left:0;top:0;background:var(--purple);border:4px solid var(--void);box-sizing:border-box;pointer-events:none}
+.fin{height:calc(100svh - 62px);min-height:560px;position:relative;overflow:clip} .ftx{padding:clamp(24px,5svh,60px) var(--g) 0;position:relative;z-index:2} .ftx h1{font-size:clamp(44px,6.4vw,112px);outline:0} .ftx p{margin:10px 0 0;font-size:20px;max-width:640px} .ftx .ln{background:var(--void);color:var(--lavender);border-color:var(--lavender)} .ftx .ln:hover{background:var(--lavender);color:var(--void)}
+.gt{position:absolute;right:0;bottom:0;width:100%;height:min(66%,46vw);display:block;overflow:visible} .pc{fill:none;stroke:var(--cyan);stroke-width:9} .fin .mane polygon,.fin .tkf{fill:var(--tk)}
+.fin .pc{transform:translateY(410px)}
+@media (max-width:1000px){.rl button{font-size:15px}}
+@media (max-width:860px){
+.hdr{position:static} .rbar{height:54px} .rbar .d{font-size:18px} .rbar span{gap:16px} .rbar a,.rbar button{font-size:15px!important}
+.rl{gap:4px;padding-bottom:10px} .rl button{font-size:0;min-height:26px} 
+.wz{display:block} .stg{position:sticky;top:0;z-index:4;height:148px;padding:0 14px 0 22px;flex-direction:row;align-items:center;background:var(--void);border-bottom:2px solid var(--purple)} .cap{font-size:25px;flex:1} .hs{flex:none;width:142px;height:136px;margin:0;align-self:flex-end} .rig .gh{stroke-width:6}
+.st{padding:26px 22px 32px} .st h1{font-size:34px;margin-bottom:16px} .ac button{height:74px} .bk{width:84px} .bk .ar{width:48px} .nx{padding:0 22px;font-size:21px}
+.tk span{min-height:112px;padding:12px 14px;font-size:16px} .fly{width:52px;height:38px;border-width:3px} #sum div{grid-template-columns:74px minmax(0,1fr) auto;gap:10px} .gt{width:230%;right:-34%;height:min(52%,82vw)} .rl .on button{font-size:15px;white-space:nowrap} .rl button{min-height:36px}
+}
+@media (max-width:560px){.g2{grid-template-columns:1fr} .tk{gap:8px}}
+@media (prefers-reduced-motion:reduce){#reg *,#reg *::before,#reg *::after{transition:none!important;animation:none!important}}
+
+.op{display:none} .want-leg3 .op-leg3,.want-flag .op-flag,.want-cloth .op-cloth,.want-rope .op-rope{display:inline}
+.p-leg3:not(.in),.p-flag:not(.in),.p-cloth:not(.in){transform:translateY(-360px)} .p-leg3,.p-flag,.p-cloth{transition:transform .45s cubic-bezier(.5,0,.6,1.35)} .p-rope:not(.in){transform:translateX(-300px)}
+.flg{transform-box:fill-box;transform-origin:left}
+.fs{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start} .fs>.wd{grid-column:1/-1}
+.sub{border-top:2px solid var(--void);padding-top:18px;margin-top:10px} .sub h2{margin:0;font-size:23px;line-height:1.35} .sub p{margin:2px 0 0;font-size:17px}
+.lead{margin:calc(-1*clamp(10px,2svh,22px)) 0 24px;font-size:19px}
+.sz span{width:132px}
+.wz{grid-template-columns:minmax(0,27fr) minmax(0,73fr)} .stg{padding-right:22px} .cap{font-size:clamp(23px,1.95vw,40px)}
+.hs{flex:none;height:auto;aspect-ratio:73/73;margin-top:auto;max-height:62%}
+.st{max-width:1240px;display:flex;flex-direction:column} .st[hidden]{display:none} .fs{gap:22px} .st .fs{flex:1;align-content:start}
+#rf input:not([type=radio]):not([type=file]){height:62px;font-size:20px} .gr span{height:62px} .f label,.gr legend{font-size:19px}
+#rf textarea{font-size:21px;line-height:1.65;padding:18px 20px} .f .hint{font-size:20px}
+.tk span{min-height:clamp(136px,23svh,280px)} .tk b{font-size:clamp(26px,2.6vw,46px)} .tk{gap:16px;font-size:20px}
+.st[data-page=team] .fs{grid-template-columns:repeat(3,minmax(0,1fr))} .gr{display:block} .gr label{margin-right:8px} .gr span{width:clamp(76px,6.1vw,104px)}
+.wb{height:10px;border:2px solid var(--void);border-top:0;overflow:hidden} .wb i{display:block;height:100%;background:var(--purple);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--out),background .15s} .over .wb i{background:var(--magenta)} .ct span{font-size:19px} .over .ct span{background:var(--void);color:var(--magenta);padding:0 10px}
+.fin{height:auto;min-height:calc(100svh - 62px);padding-bottom:40px;box-sizing:border-box} .ftx h2{font-size:30px;margin:clamp(18px,3.4svh,36px) 0 12px} .ftx{max-width:none} .ftx .sm{font-size:16px}
+.cn{list-style:none;margin:0;padding:0;width:min(560px,100%);display:grid;gap:8px} .cn a{display:flex;justify-content:space-between;align-items:center;gap:20px;border:2px solid var(--lavender);padding:9px 20px;min-height:44px;font-size:18px;background:var(--void)} .cn a span{display:flex;flex-wrap:wrap;gap:0 14px} .cn .mn a{background:var(--cyan);color:var(--void);border-color:var(--cyan);min-height:62px;font-size:20px} .cn a:hover{background:var(--lavender);color:var(--void);border-color:var(--lavender)} .cn .ar{width:46px;height:23px} .cn a:hover .sh{transform:scaleX(1.15)}
+.gt{height:min(62%,40vw);right:-3vw}
+@media (max-width:1180px){.st[data-page=team] .fs{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.stg{height:104px} .hs{width:104px;height:98px;aspect-ratio:auto;max-height:none;margin:0} .cap{font-size:22px} #rf textarea{font-size:18px} #rf input:not([type=radio]):not([type=file]),.gr span{height:56px} .gr span{width:92px} .tk b{font-size:23px} .tk{gap:10px;font-size:16px}}
+@media (max-width:560px){.st[data-page=team] .fs{grid-template-columns:1fr}}
+#sv{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--cyan)} #sv:hover{color:var(--lavender)} #sv i{font-style:normal} #sv svg{width:20px;height:20px;display:none} #sv.ok svg{display:block} #sv path{fill:none;stroke:currentColor;stroke-width:4;stroke-dasharray:30}
+#dg{border:0;padding:clamp(26px,4vw,48px);width:min(600px,calc(100vw - 32px));box-sizing:border-box;background:var(--lavender);color:var(--void);border-top:14px solid var(--purple);font-size:19px} #dg::backdrop{background:color-mix(in srgb,var(--void) 84%,transparent)} #dg h2{font-size:clamp(32px,3.4vw,48px)} #dg p{margin:10px 0 0} #dg label{display:block;font-weight:600;margin-top:22px}
+#dg input{width:100%;height:62px;box-sizing:border-box;margin-top:6px;border:2px solid var(--void);border-radius:0;background:var(--lavender);color:var(--void);padding:0 16px;font:500 20px 'Anuphan',sans-serif} #dg input:focus{outline:0;box-shadow:inset 0 -7px 0 0 var(--purple)} #dg .bad input{box-shadow:inset 9px 0 0 var(--magenta),inset 0 -7px 0 0 var(--purple)}
+#dg .go{width:100%;min-height:66px;margin-top:22px;border:0;background:var(--void);color:var(--cyan);font-weight:700;font-size:21px} #dg .go:hover{background:var(--cyan);color:var(--void)} #dg .ln{margin-top:14px;width:100%} #dg.sent .ln{margin-top:26px;background:var(--void);color:var(--cyan);min-height:62px} #dg .pv{color:var(--void);display:block;margin:12px auto 0}
+.env{display:none;width:132px;margin:18px 0 4px;overflow:visible} .sent .env{display:block} .env path{stroke:var(--void);stroke-width:5;stroke-linejoin:round;fill:var(--purple)} .env .fp{fill:var(--cyan);transform-origin:80px 30px}
+@media (max-width:760px){.on1{display:none} .rbar span{width:100%!important;justify-content:space-between}}
+.hh{display:flex;justify-content:space-between;align-items:baseline;gap:20px} .pct{font-size:clamp(34px,min(3.7vw,7svh),70px)}
+.tpc{margin:-12px 0 20px;font-size:17px} .on1{margin-right:auto;margin-left:26px;color:var(--cyan)}
+@media (max-width:560px){.on1{margin-left:0;font-size:16px} .hh h1,.hh .pct{font-size:29px} .rbar span{width:auto!important;gap:18px!important}}
+.tp{display:inline-block;margin:4px 0 12px;border-bottom:2px solid var(--void);font-weight:600}
+.ag{display:flex!important;gap:14px;align-items:flex-start;border-top:2px solid var(--void);padding-top:20px;margin-top:4px;cursor:pointer;position:relative} .ag input{position:absolute;opacity:0} .ag i{flex:none;width:30px;height:30px;border:2px solid var(--void);box-sizing:border-box;position:relative} .ag i::after{content:'';position:absolute;inset:4px;background:var(--void);transform:scale(0);transition:transform .2s var(--pop)} .ag input:checked+i::after{transform:none} #rf .ag input:focus-visible+i{outline:4px solid var(--purple);outline-offset:3px}
+#rf .bad .gr span,#rf .bad.gr span,.bad .ag i{box-shadow:inset 9px 0 0 var(--magenta)}
+#sum dd small{display:block;font-size:16px;font-weight:500} #sum .free{-webkit-line-clamp:none;display:block}
+.rl li{min-width:0} .rl button{white-space:nowrap}
+@media (max-width:560px){.fs{grid-template-columns:1fr} .rbar .d{display:none} .rbar{justify-content:flex-end} .rbar span{width:100%;justify-content:space-between}}
+
+/* โหมดทดลอง แบบร่าง และหน้าปิดรับ */
+.on1{white-space:nowrap}
+.rbar .test{display:inline-block;width:auto}
+.test{border:2px solid var(--magenta);padding:0 10px;font-size:15px;font-weight:600;margin-left:14px}
+.note{display:inline-block;border-left:12px solid var(--magenta);background:var(--lavender);color:var(--void);padding:8px 16px;font-weight:600}
+#dg .go+.ln{min-height:62px}
+.shut{max-width:900px;margin:0 auto;padding:clamp(60px,14svh,160px) 22px} .shut h1{font-size:clamp(40px,7vw,96px)} .shut p{font-size:22px;margin:16px 0 32px}
+@media (max-width:560px){.test{display:none}}
+/* จอเล็ก: แถบสแกนในภาพไม่กว้างพอ จึงเปลี่ยนสีทั้งแถบ */
+@media (max-width:860px){.stg.insp{background:var(--cyan);transition:background .2s .35s}}
+/* ประตูเมืองหลังส่ง: จอกลางย่อลงไม่ให้ชนปุ่มติดต่อ จอเล็กจัดให้อยู่ในจอ */
+@media (min-width:861px) and (max-width:1180px){.gt{height:min(62%,30vw)}}
+@media (max-width:860px){.gt{width:230%;margin-left:-130%;right:0}}
+
+/* ไม่มีคำบรรยายบนเวที ให้ม้าอยู่กลางแถบบนจอเล็ก */
+@media (max-width:860px){.stg{justify-content:center}}
+.stg:not(.insp) .wipe{visibility:hidden}
+
+/* ---------- ให้หน้าพอดีจอ (ยกเว้นหน้าทีมกับหน้าตรวจ ซึ่งใช้ช่องใหญ่แล้วเลื่อนลง) ---------- */
+/* หัว + เนื้อหา + แถบปุ่ม เรียงต่อกันเต็มความสูงจอ แถบปุ่มไม่ลอยทับช่องกรอก */
+#reg{display:flex;flex-direction:column} .shut{width:100%;box-sizing:border-box} .wz{flex:1}
+#reg>.vh{top:0;margin:0}
+#rf input,#rf textarea{scroll-margin:150px 0 24px}
+/* ช่องเขียนยาวกับการ์ด Track ยืดหดตามที่ว่าง */
+.st:has(textarea) .fs,.st:has(.tk) .fs{display:flex;flex-direction:column;align-items:stretch}
+.st:has(textarea) .f,.f:has(.tk){flex:1;display:flex;flex-direction:column}
+#rf .st textarea{flex:1 1 0;min-height:130px;resize:none}
+.f .tk{flex:1;grid-auto-rows:1fr;max-height:600px} .tk span{min-height:110px;height:100%}
+/* หน้าที่กำลังเลื่อนออกไม่ดันความสูงของหน้าใหม่ */
+.st[inert]{contain:size}
+
+/* หน้าส่งแล้ว: สูงเท่าจอ ภาพประตูเมืองใช้ที่ที่เหลือ */
+#reg:has(.fin){height:100svh}
+#reg .fin{flex:1;height:auto;min-height:0;padding-bottom:0;overflow-x:hidden;overflow-y:auto}
+.ftx{padding-top:clamp(12px,4svh,60px)} .ftx h1{font-size:clamp(34px,min(6.4vw,11svh),112px)} .ftx h2{font-size:clamp(21px,3.6svh,30px);margin:clamp(10px,3svh,36px) 0 clamp(6px,1.4svh,12px)}
+.ftx p{margin-top:clamp(4px,1.1svh,10px);font-size:clamp(15px,2.5svh,20px)} .cn{gap:clamp(5px,1svh,8px)} .cn a{min-height:clamp(36px,5.6svh,44px);padding-top:clamp(3px,1svh,9px);padding-bottom:clamp(3px,1svh,9px);font-size:clamp(15px,2.3svh,18px)} .cn .mn a{min-height:clamp(46px,8svh,62px);font-size:clamp(16px,2.6svh,20px)}
+
+/* จอกว้าง (คอม และ iPad แนวนอน) */
+@media (min-width:861px){
+.st{padding-top:clamp(22px,4svh,60px);padding-bottom:clamp(20px,3svh,40px)}
+}
+@media (min-width:861px) and (max-height:820px){
+.st h1{margin-bottom:12px} .fs{gap:14px} .f .hint{font-size:18px;margin-bottom:6px} .tpc{margin-bottom:12px}
+#rf input:not([type=radio]):not([type=file]){height:54px} .cl{margin-top:10px;padding:9px 18px;font-size:18px} .cl svg{width:24px} .ac button{height:68px}
+}
+@media (min-width:861px) and (max-height:700px){
+.st{padding-top:16px;padding-bottom:16px} .st h1{font-size:34px;margin-bottom:8px} .ac button{height:60px} .fs{gap:10px}
+.f .hint{font-size:16px} .cl{margin-top:8px;padding:7px 16px;font-size:16px} #rf input:not([type=radio]):not([type=file]){height:48px}
+}
+
+#rf .ag input[type=checkbox]{width:30px;height:30px;margin:0;padding:0;border:0;box-shadow:none}
+/* โทรศัพท์ และ iPad แนวตั้ง */
+@media (max-width:860px){
+.wz{display:flex;flex-direction:column;min-height:0} #rf{flex:1;min-height:0}
+.st:not([data-page=team],[data-page=end]){padding:18px 20px 20px} .tk span{min-height:88px}
+.fin .gt{position:relative;flex:1 1 0;min-height:0;height:auto;margin-top:8px} #reg .fin{display:flex;flex-direction:column} .ftx{flex:none}
+}
+@media (max-width:860px) and (max-height:1120px){
+.stg{height:80px} .hs{width:78px;height:74px} .ac button{height:62px}
+#rf .st:not([data-page=team],[data-page=end]) input:not([type=radio]):not([type=file]){height:48px}
+}
+@media (max-width:560px){
+.rbar{height:46px} .rl{padding-bottom:6px} .rl button{min-height:30px;padding-bottom:6px}
+.stg{height:72px} .hs{width:70px;height:66px}
+.st:not([data-page=team],[data-page=end]){padding:12px 16px 14px} .st:not([data-page=team],[data-page=end]) h1,.hh h1,.hh .pct{font-size:27px} .st:not([data-page=team],[data-page=end]) h1{margin-bottom:6px} .lead{margin:-4px 0 6px;font-size:15px} .tpc{margin:0 0 6px;font-size:14px;line-height:1.45}
+.st:not([data-page=team],[data-page=end]) .fs{gap:10px} .st:not([data-page=team],[data-page=end]) .f .hint{font-size:15px;line-height:1.4;margin:0 0 4px} .st:not([data-page=team],[data-page=end]) .f label{font-size:16px}
+#rf .st textarea{font-size:17px;padding:10px 12px;min-height:110px} .ct{margin-top:4px} .ct span{font-size:15px}
+#rf .st:not([data-page=team],[data-page=end]) input:not([type=radio]):not([type=file]){height:44px;margin-top:2px}
+.st:not([data-page=team],[data-page=end]) .cl{margin-top:4px;padding:2px 0;border:0;background:none;color:var(--void);font-size:14px;gap:8px} .st:not([data-page=team],[data-page=end]) .cl svg{width:14px;fill:var(--void)}
+.ac button{height:56px} .nx{font-size:19px} .bk{width:70px}
+.ftx{padding:12px 16px 0} .ftx h2{margin-top:10px}
+}
+/* จอแคบ แถบม้าต้องกว้างเต็มจอ */
+@media (max-width:860px){.stg{align-self:stretch}}
+@media (max-width:560px){.ftx h1{font-size:32px} .ftx p{font-size:14px} .ftx .note{padding:4px 10px} .cn .mn a{min-height:48px}}
