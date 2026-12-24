@@ -2,6 +2,7 @@
 // เพิ่มช่อง = เพิ่ม 1 บรรทัดใน fields    เพิ่มขั้น = เพิ่ม 1 ก้อนใน form
 // part = ชิ้นส่วนม้าที่ได้เมื่อกรอกช่องนั้นครบ (ไม่ใส่ก็ได้)
 //   base ล้อ, leg2 ขาหน้า, leg4 ขาหลัง, body ลำตัว, neck คอ, cloth ผ้าคลุม, rope เชือก, flag ธง, head หัว, tail หาง
+import { chars } from "../lib/limits.js";
 import { grades, registerText } from "./register.js";
 
 export const sizes = ["2 คน", "3 คน"];
@@ -10,18 +11,19 @@ const three = (values) => values.size === "3 คน";
 function person(n, part, when) {
   const fields = [
     { type: "head", id: `m${n}`, label: n === 1 ? "คนที่ 1 หัวหน้าทีม" : `คนที่ ${n}` },
-    { type: "text", id: `m${n}name`, label: "ชื่อ-นามสกุล" },
-    { type: "text", id: `m${n}sch`, label: "สถานศึกษา" },
+    { type: "text", id: `m${n}name`, label: "ชื่อ-นามสกุล", max: chars.name },
+    { type: "text", id: `m${n}sch`, label: "สถานศึกษา", max: chars.school },
     { type: "pick", id: `m${n}g`, label: "ชั้นปี", options: grades },
-    { type: "email", id: `m${n}mail`, label: "อีเมล", autoComplete: n === 1 ? "email" : "off", member: n },
-    { type: "tel", id: `m${n}tel`, label: "เบอร์โทร", autoComplete: n === 1 ? "tel" : "off" },
+    { type: "email", id: `m${n}mail`, label: "อีเมล", autoComplete: n === 1 ? "email" : "off", member: n, max: chars.email },
+    { type: "tel", id: `m${n}tel`, label: "เบอร์โทร", autoComplete: n === 1 ? "tel" : "off", member: n },
   ];
   return fields.map((f) => ({ ...f, part: f.type === "head" ? undefined : part, when }));
 }
 
 // หัวข้อที่เป็นช่องเขียนยาว 1 ช่องต่อ 1 ขั้น
 function topic(id, rail, title, english, percent, maxWords, part, hint) {
-  return { id, rail, title, english, percent, fields: [{ type: "long", id, label: title, maxWords, part, hint }] };
+  const max = maxWords > 200 ? chars.longAnswer : chars.answer;
+  return { id, rail, title, english, percent, fields: [{ type: "long", id, label: title, maxWords, max, part, hint }] };
 }
 
 export const form = [
@@ -36,7 +38,7 @@ export const form = [
     rail: "ทีม",
     title: "ทีมของคุณ",
     fields: [
-      { type: "text", id: "team", label: "ชื่อทีม" },
+      { type: "text", id: "team", label: "ชื่อทีม", max: chars.team },
       { type: "pick", id: "size", label: "จำนวนสมาชิก", options: sizes, big: true },
       ...person(1, "leg2"),
       ...person(2, "leg4"),
@@ -60,6 +62,7 @@ export const form = [
     fields: [
       {
         type: "drive",
+        max: chars.url,
         id: "slide",
         label: "ลิงก์สไลด์ (Google Drive)",
         part: "head",
@@ -67,6 +70,7 @@ export const form = [
       },
       {
         type: "clip",
+        max: chars.url,
         id: "clip",
         label: "ลิงก์วิดีโอนำเสนอ",
         part: "tail",
@@ -92,6 +96,3 @@ export const contacts = [
   { label: "อีเมล", text: "[อีเมลผู้จัด]", url: "" },
   { label: "โทร", text: "[เบอร์ผู้ประสานงาน]", url: "" },
 ];
-
-// เปลี่ยนเป็น true เมื่อต่อ backend แล้วเท่านั้น ระหว่างเป็น false หน้าเว็บจะบอกผู้กรอกว่ายังไม่ได้ส่งจริง
-export const submitConnected = false;

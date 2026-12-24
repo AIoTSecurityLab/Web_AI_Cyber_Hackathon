@@ -18,7 +18,9 @@ const csp = [
 /** @type {import('next').NextConfig} */
 export default {
   poweredByHeader: false,
-  experimental: { serverActions: { bodySizeLimit: "32kb" } },
+  experimental: { serverActions: { bodySizeLimit: "128kb" } },
+  // ตอน dev Next จะพิมพ์ข้อมูลที่ส่งเข้า Server Action ลง terminal ซึ่งมีชื่อ อีเมล เบอร์โทร จึงปิด
+  logging: { serverFunctions: false },
   async headers() {
     return [
       {

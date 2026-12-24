@@ -109,7 +109,7 @@ export default function Field({ field, value = "", error, hidden, onChange, onBl
         id={id}
         type={link ? "url" : type}
         autoComplete={field.autoComplete ?? "off"}
-        maxLength={300}
+        maxLength={field.max ?? 300}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}

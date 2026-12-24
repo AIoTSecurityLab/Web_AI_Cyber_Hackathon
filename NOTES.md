@@ -2,23 +2,23 @@
 
 Next.js (JavaScript) + Postgres + Drizzle + Cloudflare Turnstile
 
-> **สถานะตอนนี้: ใช้งานได้เฉพาะหน้าเว็บ** ฟอร์มกรอกได้จนจบ แต่ยัง **ไม่ส่งหรือเก็บข้อมูลที่ผู้จัด**
-> ห้ามเปิดรับสมัครจริงจนกว่าจะต่อ backend
-
-## เปิดดู (ไม่ต้องมีฐานข้อมูลหรือ Docker)
-
-ต้องมี Node.js 20.12 ขึ้นไป
-
-```powershell
-npm install
-npm run dev                 # เปิด http://localhost:3000
-```
+> ฟอร์มบันทึกลงฐานข้อมูลได้แล้ว แต่ **ยังไม่พร้อมเปิดรับสมัครจริง** ดูรายการท้ายไฟล์
+> วิธีรันอยู่ใน [README.md](README.md)
 
 ตอน `npm run dev` ปุ่มสมัครเปิดให้ลองเสมอ แม้ยังไม่ถึงวันเปิดรับ
 ดูช่วงอื่นได้ด้วย `http://localhost:3000/?state=before` หรือ `?state=closed`
-
 ถ้ารัน `npm run build` แล้ว `npm start` จะยึดตามวันจริงใน `content/schedule.js`
-(ก่อน 5 ม.ค. 2570 จะกดสมัครไม่ได้)
+และต้องตั้ง `TURNSTILE_HOSTNAME` กับคีย์ Turnstile จริง ไม่อย่างนั้นจะส่งไม่ได้
+
+## อยากแก้อะไร แก้ที่ไหน
+
+| เรื่อง | ไฟล์ | แก้แล้วต้องทำ |
+|---|---|---|
+| รหัสผ่าน ที่อยู่ฐานข้อมูล คีย์ Turnstile | `.env` | เปิดเว็บใหม่ (ถ้าเปลี่ยนรหัสฐานข้อมูล ต้องล้างข้อมูลด้วย) |
+| ความยาวสูงสุด จำนวนครั้งกันยิงรัว | `lib/limits.js` | ถ้าแก้ความยาว: `npm run db:generate` แล้ว `npm run db:migrate` |
+| โครงตาราง | `db/schema.js` | `npm run db:generate` แล้ว `npm run db:migrate` |
+| ชั้นปี ชื่อ Track | `content/register.js` | `npm run db:generate` แล้ว `npm run db:migrate` |
+| สิทธิ์ของตาราง | `drizzle/` (เพิ่ม migration ใหม่ ห้ามแก้ไฟล์เดิมหลังใช้จริง) | `npm run db:migrate` |
 
 ## บันทึกแล้วทำต่อ
 
@@ -33,6 +33,7 @@ content/form.js         ขั้นตอนและช่องกรอก�
 content/ (ไฟล์อื่น)      ข้อความ สี คำถาม เกณฑ์ รางวัล Track
 app/page.js             หน้าแรก
 app/register/           หน้าสมัคร (Wizard.js คุมขั้นตอน, Stage.js คุมม้า)
+lib/limits.js           เพดานความยาวและกันยิงรัว
 lib/form-rules.js       กติกาตรวจข้อมูล (จำนวนคำ ลิงก์ อีเมล เบอร์โทร)
 lib/draft.js            เก็บแบบร่างในเบราว์เซอร์
 lib/registration-state.js  ตัดสินว่าอยู่ช่วงก่อนเปิด เปิดรับ หรือปิดแล้ว
@@ -42,8 +43,9 @@ app/register/register.css  สไตล์หน้าสมัคร
 
 ## เพิ่มช่องหรือเพิ่มขั้น
 
-แก้ที่ `content/form.js` ที่เดียว: เพิ่ม 1 บรรทัดใน `fields` หรือเพิ่ม 1 ก้อนใน `form`
+หน้าเว็บ: แก้ที่ `content/form.js` เพิ่ม 1 บรรทัดใน `fields` หรือเพิ่ม 1 ก้อนใน `form`
 แถบขั้นตอน การตรวจข้อมูล และหน้าสรุปจะตามเอง
+การบันทึก: ต้องเพิ่มคอลัมน์ใน `db/schema.js` และเพิ่มใน `lib/submission.js` ด้วย (`npm test` จะเตือนถ้าลืม)
 
 ชนิดช่องที่มี: `text`, `email`, `tel`, `pick`, `long` (จำกัดคำ), `drive` (ลิงก์ Google Drive), `clip` (ลิงก์วิดีโอ), `agree`
 
@@ -53,34 +55,29 @@ app/register/register.css  สไตล์หน้าสมัคร
 npm test
 ```
 
-## ส่วน backend (ยังไม่ได้ต่อกับฟอร์มใหม่)
-
-ไฟล์เชื่อมฐานข้อมูลและ Turnstile ยังอยู่ครบ แต่โครงตารางและการตรวจข้อมูลเป็น **ฟอร์มรุ่นเก่า**
-(ยังไม่มีข้อความ 5 หัวข้อ ลิงก์สไลด์ ลิงก์วิดีโอ ปวช. หรือข้อมูลติดต่อรายคน)
+## ตอนกดส่งเกิดอะไรขึ้น
 
 ```
-db/schema.js, drizzle/       โครงตารางและ migration
-db/index.js                  การต่อฐานข้อมูล
-app/register/actions.js      รับข้อมูลฝั่ง server
-app/register/Turnstile.js    กล่องตรวจบอท
-lib/validation.js, turnstile.js, rate-limit.js, save-registration.js, preview.js
-scripts/export-csv.js        ส่งออก CSV
+app/register/actions.js     จุดเดียวที่รับข้อมูล: ช่วงเวลา → กันยิงรัว → ตรวจข้อมูล → Turnstile → บันทึก
+lib/submission.js           ตรวจและจัดรูปข้อมูลฝั่ง server
+lib/turnstile.js            ถาม Cloudflare ว่าไม่ใช่บอท
+lib/rate-limit.js           กันยิงรัว
+lib/save-registration.js    บันทึก 3 ตารางในครั้งเดียว และแปลข้อผิดพลาดข้อมูลซ้ำ
+db/index.js                 การต่อฐานข้อมูล
+db/schema.js, drizzle/      โครงตารางและ migration
+db/init/01-roles.sql        สร้างบัญชี owner / app / reader
+scripts/                    setup, db:check, db:show, export
 ```
 
-ขั้นต่อไปเมื่อจะต่อ backend
-
-- ออกแบบตารางใหม่ให้ตรง `content/form.js` และตรวจข้อมูลซ้ำที่ server ด้วย `lib/form-rules.js`
-- สไลด์เป็นลิงก์ Google Drive จึงตรวจได้แค่รูปแบบลิงก์ ตรวจสิทธิ์การเปิดดู ชนิดไฟล์ และการแก้ไฟล์หลังปิดรับไม่ได้
-- ส่งจาก `send()` ใน `app/register/Wizard.js` แล้วตั้ง `submitConnected = true` ใน `content/form.js`
-- เลือกบริการส่งอีเมล ถ้าจะทำลิงก์กลับมาทำต่อข้ามเครื่อง
+สไลด์และวิดีโอเป็นลิงก์ ระบบตรวจได้แค่รูปแบบลิงก์ ตรวจสิทธิ์การเปิดดู ชนิดไฟล์ และการแก้ไฟล์หลังปิดรับไม่ได้
 
 ## ก่อนเปิดรับสมัครจริง
 
-- [ ] ต่อ backend และทดสอบว่าข้อมูลถึงฐานข้อมูลจริง
 - [ ] ใช้คีย์ Turnstile จริง และใส่ `TURNSTILE_HOSTNAME`
-- [ ] เปลี่ยนรหัสผ่านทุกตัวและ `RATE_LIMIT_SALT`
-- [ ] รันหลัง reverse proxy ที่มี HTTPS แล้วตั้ง `CLIENT_IP_HEADER`
-- [ ] ไม่ใส่ `DATABASE_ADMIN_URL` ใน environment ของตัวเว็บ
-- [ ] ใส่ข้อความขอความยินยอม (PDPA) ใน `content/register.js` และกำหนดว่าจะลบข้อมูลเมื่อไร
-- [ ] ตั้งสำรองข้อมูลอัตโนมัติ
+- [ ] สุ่มรหัสผ่านและค่าลับชุดใหม่บนเซิร์ฟเวอร์ (`npm run setup`)
+- [ ] ทำ Docker ของตัวเว็บ และรันหลัง reverse proxy ที่มี HTTPS แล้วตั้ง `CLIENT_IP_HEADER`
+- [ ] ไม่ใส่ `DATABASE_ADMIN_URL` และ `DATABASE_READER_URL` ใน environment ของตัวเว็บ
+- [ ] ใส่ข้อความขอความยินยอม (PDPA) ใน `content/register.js` และเปลี่ยน `consentVersion`
+- [ ] สำรองข้อมูลอัตโนมัติ และลองกู้คืน
+- [ ] สคริปต์ลบข้อมูลภายใน 15 พ.ค. 2570
 - [ ] แก้ข้อความในวงเล็บเหลี่ยมทั้งหมดใน `content/`

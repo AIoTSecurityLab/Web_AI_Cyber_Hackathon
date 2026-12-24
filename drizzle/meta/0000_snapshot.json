@@ -1,5 +1,5 @@
 {
-  "id": "a04bbfe5-1676-4961-b186-587fd989aa3d",
+  "id": "9e06f879-7560-4e5a-8f83-ab33a14e4a30",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -8,13 +8,6 @@
       "name": "members",
       "schema": "",
       "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
         "team_id": {
           "name": "team_id",
           "type": "uuid",
@@ -49,13 +42,13 @@
           "name": "email",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "phone": {
           "name": "phone",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         }
       },
       "indexes": {
@@ -80,8 +73,8 @@
           "method": "btree",
           "with": {}
         },
-        "members_leader_email_unique": {
-          "name": "members_leader_email_unique",
+        "members_email_unique": {
+          "name": "members_email_unique",
           "columns": [
             {
               "expression": "lower(\"email\")",
@@ -91,7 +84,21 @@
             }
           ],
           "isUnique": true,
-          "where": "\"members\".\"position\" = 1",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "members_phone_unique": {
+          "name": "members_phone_unique",
+          "columns": [
+            {
+              "expression": "phone",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -123,6 +130,22 @@
         "members_grade_check": {
           "name": "members_grade_check",
           "value": "\"members\".\"grade\" in ('ม.5', 'ม.6')"
+        },
+        "members_name_check": {
+          "name": "members_name_check",
+          "value": "char_length(\"members\".\"name\") between 1 and 100"
+        },
+        "members_school_check": {
+          "name": "members_school_check",
+          "value": "char_length(\"members\".\"school\") between 1 and 150"
+        },
+        "members_email_check": {
+          "name": "members_email_check",
+          "value": "char_length(\"members\".\"email\") between 1 and 254"
+        },
+        "members_phone_check": {
+          "name": "members_phone_check",
+          "value": "\"members\".\"phone\" ~ '^0[0-9]{8,9}$'"
         }
       },
       "isRLSEnabled": false
@@ -158,6 +181,110 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.submissions": {
+      "name": "submissions",
+      "schema": "",
+      "columns": {
+        "team_id": {
+          "name": "team_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "problem": {
+          "name": "problem",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idea": {
+          "name": "idea",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "impact": {
+          "name": "impact",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "feasibility": {
+          "name": "feasibility",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scalability": {
+          "name": "scalability",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slide_url": {
+          "name": "slide_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "video_url": {
+          "name": "video_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "submissions_team_id_teams_id_fk": {
+          "name": "submissions_team_id_teams_id_fk",
+          "tableFrom": "submissions",
+          "tableTo": "teams",
+          "columnsFrom": [
+            "team_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "submissions_problem_check": {
+          "name": "submissions_problem_check",
+          "value": "char_length(\"submissions\".\"problem\") between 1 and 4000"
+        },
+        "submissions_idea_check": {
+          "name": "submissions_idea_check",
+          "value": "char_length(\"submissions\".\"idea\") between 1 and 6000"
+        },
+        "submissions_impact_check": {
+          "name": "submissions_impact_check",
+          "value": "char_length(\"submissions\".\"impact\") between 1 and 4000"
+        },
+        "submissions_feasibility_check": {
+          "name": "submissions_feasibility_check",
+          "value": "char_length(\"submissions\".\"feasibility\") between 1 and 4000"
+        },
+        "submissions_scalability_check": {
+          "name": "submissions_scalability_check",
+          "value": "char_length(\"submissions\".\"scalability\") between 1 and 4000"
+        },
+        "submissions_slide_check": {
+          "name": "submissions_slide_check",
+          "value": "\"submissions\".\"slide_url\" like 'https://%' and char_length(\"submissions\".\"slide_url\") between 1 and 500"
+        },
+        "submissions_video_check": {
+          "name": "submissions_video_check",
+          "value": "\"submissions\".\"video_url\" like 'https://%' and char_length(\"submissions\".\"video_url\") between 1 and 500"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.teams": {
       "name": "teams",
       "schema": "",
@@ -166,8 +293,19 @@
           "name": "id",
           "type": "uuid",
           "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "notNull": true
+        },
+        "reference": {
+          "name": "reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "submission_key": {
+          "name": "submission_key",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
         },
         "track": {
           "name": "track",
@@ -187,6 +325,19 @@
           "primaryKey": false,
           "notNull": true
         },
+        "consent_version": {
+          "name": "consent_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "consented_at": {
+          "name": "consented_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -196,6 +347,21 @@
         }
       },
       "indexes": {
+        "teams_submission_key_unique": {
+          "name": "teams_submission_key_unique",
+          "columns": [
+            {
+              "expression": "submission_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "teams_name_key_unique": {
           "name": "teams_name_key_unique",
           "columns": [
@@ -211,17 +377,17 @@
           "method": "btree",
           "with": {}
         },
-        "teams_created_at_index": {
-          "name": "teams_created_at_index",
+        "teams_reference_unique": {
+          "name": "teams_reference_unique",
           "columns": [
             {
-              "expression": "created_at",
+              "expression": "reference",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
-          "isUnique": false,
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -235,6 +401,10 @@
         "teams_track_check": {
           "name": "teams_track_check",
           "value": "\"teams\".\"track\" in ('Red Team', 'Blue Team', 'Purple Team', 'Others')"
+        },
+        "teams_name_check": {
+          "name": "teams_name_check",
+          "value": "char_length(\"teams\".\"name\") between 1 and 60"
         }
       },
       "isRLSEnabled": false

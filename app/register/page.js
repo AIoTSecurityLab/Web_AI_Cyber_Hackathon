@@ -2,6 +2,7 @@ import Link from "next/link";
 import { registerText } from "@/content/register";
 import { dates } from "@/content/schedule";
 import { site } from "@/content/site";
+import { isPreview } from "@/lib/preview";
 import { registrationState } from "@/lib/registration-state";
 import Wizard from "./Wizard";
 import "./register.css";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function RegisterPage({ searchParams }) {
   const state = registrationState((await searchParams).state);
-  if (state === "open") return <Wizard />;
+  if (state === "open") return <Wizard siteKey={process.env.TURNSTILE_SITE_KEY ?? ""} preview={isPreview()} />;
   return (
     <div className="pg" id="reg">
       <div className="shut">

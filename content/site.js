@@ -2,10 +2,10 @@
 import { dates } from "./schedule.js";
 
 export const site = {
-  name: "AI Cyber Hackathon",
-  title: "AI Cyber\nHackathon",
-  question: "เราจะใช้ AI รับมือ\nภัยคุกคามทางไซเบอร์ได้อย่างไร",
-  description: "การแข่งขัน AI Cyber Hackathon สำหรับนักเรียน ม.5–ม.6 และ ปวช. จัดโดย AI Cyber Security Lab, KMITL",
+  name: "Hack the Future : AI & Cyber Hackathon",
+  title: "AI & Cyber Hackathon",
+  question: "เราจะใช้ AI รับมือภัยคุกคามทางไซเบอร์ได้อย่างไร",
+  description: "การแข่งขัน AI Cyber Hackathon สำหรับนักเรียนชั้น ม.5–ม.6 จัดโดย AI Cyber Lab, KMITL",
   horseAlt: "ม้าโทรจันไม้ แถบสแกนของ AI ส่องเห็นผู้บุกรุกที่ซ่อนอยู่ข้างใน",
 };
 
@@ -30,7 +30,7 @@ export const captions = ["ภัยไซเบอร์\nมักดูเห�
 export const facts = [
   { label: "รับสมัครรอบ Online", value: dates.register, short: dates.register, lead: true, accent: true },
   { label: "วันแข่ง Onsite", value: dates.onsite, short: dates.onsite, lead: true },
-  { label: "ใครสมัครได้", value: "ม.5 – ม.6, ปวช.", short: "ม.5 – ม.6, ปวช." },
+  { label: "ใครสมัครได้", value: "ม.5 – ม.6", short: "ม.5 – ม.6" },
   { label: "ทีมละ", value: "2 – 3 คน", short: "ทีมละ 2 – 3 คน" },
   { label: "ค่าสมัคร", value: "ฟรี", short: "ฟรี" },
 ];

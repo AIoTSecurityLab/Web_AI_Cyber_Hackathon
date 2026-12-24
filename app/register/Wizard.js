@@ -2,19 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { form, initialValues, submitConnected } from "@/content/form";
+import { form, initialValues } from "@/content/form";
 import { registerText, tracks } from "@/content/register";
 import { dates } from "@/content/schedule";
 import { site } from "@/content/site";
 import { trackTopics } from "@/content/tracks";
 import { clearDraft, hasDraft, loadDraft, saveDraft } from "@/lib/draft";
 import { checkField, countWords, isPageDone, isShown } from "@/lib/form-rules";
+import { clearSubmissionKey, submissionKey } from "@/lib/submission-key";
+import { register } from "./actions";
 import Field from "./Field";
 import Finish from "./Finish";
 import { animate, calm, OUT, shake, shoot } from "./motion";
 import SaveDialog from "./SaveDialog";
 import Stage from "./Stage";
 import Summary from "./Summary";
+import Turnstile from "./Turnstile";
 
 const pages = form;
 const OPTIONAL_PARTS = ["leg3", "flag", "cloth", "rope"]; // ชิ้นที่แสดงเงาเฉพาะเมื่อมีช่องนั้นในฟอร์ม
@@ -54,7 +57,7 @@ function horseParts(values, reach, flying) {
   return parts;
 }
 
-export default function Wizard() {
+export default function Wizard({ siteKey, preview }) {
   const [ready, setReady] = useState(false);
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
@@ -68,7 +71,12 @@ export default function Wizard() {
   const [dialog, setDialog] = useState(null);
   const [flying, setFlying] = useState(false);
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [result, setResult] = useState(null); // คำตอบจากเซิร์ฟเวอร์เมื่อส่งสำเร็จ
+  const [token, setToken] = useState(""); // จาก Turnstile
+  const [attempt, setAttempt] = useState(0);
+  const [problem, setProblem] = useState("");
+  const sent = !!result;
+  const wanted = useRef(null); // ช่องที่ต้องพาไปหลังเปลี่ยนหน้า
   const [say, setSay] = useState("");
 
   const stage = useRef(null);
@@ -179,6 +187,13 @@ export default function Wizard() {
     const top = wizard.current.getBoundingClientRect().top;
     if (scrollY > 0) scrollTo(0, innerWidth > 860 ? 0 : Math.max(0, scrollY + top));
     b.querySelector("h1").focus({ preventScroll: true });
+    const jump = () => {
+      if (!wanted.current) return;
+      b.querySelector(`[data-f="${wanted.current}"] input, [data-f="${wanted.current}"] textarea`)?.focus();
+      wanted.current = null;
+    };
+    if (into) into.onfinish = jump;
+    else jump();
     return () => {
       a.inert = false;
       out?.cancel();
@@ -192,6 +207,7 @@ export default function Wizard() {
     if (pages[to].end) setReturning(false);
     setFar(Math.max(reach, to));
     setResumed(null);
+    setToken("");
     setLeaving(cur);
     setNav({ cur: id, from: cur, back: to < at });
   }
@@ -274,18 +290,32 @@ export default function Wizard() {
     show(pages[at + 1].id);
   }
 
-  function send() {
+  async function send() {
     const bad = pages.find((p) => !isPageDone(p, values));
     if (bad) return show(bad.id);
-    // จุดที่จะต่อ backend: ส่ง values ไปให้ Server Action ตรงนี้
+    if (!preview && !token) {
+      setProblem("รอช่องยืนยันว่าไม่ใช่บอทให้ขึ้นเครื่องหมายถูกก่อน แล้วกดส่งอีกครั้ง");
+      return refuse();
+    }
     setSending(true);
+    setProblem("");
+    let reply;
+    try {
+      const owner = String(values.m1mail).trim().toLowerCase();
+      reply = preview ? { ok: true } : await register({ values, token, submissionKey: submissionKey(owner) });
+    } catch {
+      reply = { ok: false, message: "ส่งไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง" };
+    }
+    if (!reply.ok) return reject(reply);
+
     const done = () => {
-      // ยังไม่ได้ส่งจริง จึงไม่ลบแบบร่างทิ้ง
-      if (submitConnected) {
+      // โหมดทดลองยังไม่ได้ส่งจริง จึงไม่ลบแบบร่างทิ้ง
+      if (!preview) {
         setSaving(false);
         clearDraft();
+        clearSubmissionKey();
       }
-      setSent(true);
+      setResult(reply);
       setSending(false);
     };
     const leave = stage.current.leave();
@@ -294,6 +324,23 @@ export default function Wizard() {
       leave.cancel();
     };
     else done();
+  }
+
+  // เซิร์ฟเวอร์ไม่รับ: บอกเหตุผล และพาไปช่องที่ผิด
+  function reject(reply) {
+    setSending(false);
+    setToken("");
+    setAttempt((n) => n + 1); // token ใช้ได้ครั้งเดียว ขอใหม่
+    setProblem(reply.message);
+    refuse();
+    const found = reply.errors ?? {};
+    setErrors((old) => ({ ...old, ...found }));
+    const target = pages.find((p) => p.fields.some((f) => found[f.id]));
+    if (target && !target.end) {
+      wanted.current = target.fields.find((f) => found[f.id]).id;
+      setReturning(true);
+      show(target.id);
+    }
   }
 
   function save() {
@@ -339,7 +386,7 @@ export default function Wizard() {
           <Link className="d" href="/">{site.name}</Link>
           <b className="on1">
             สมัครรอบ Online
-            {!submitConnected && <span className="test">โหมดทดลอง</span>}
+            {preview && <span className="test">โหมดทดลอง</span>}
           </b>
           <span>
             {!sent && (
@@ -377,7 +424,7 @@ export default function Wizard() {
       </div>
 
       {sent ? (
-        <Finish team={values.team} track={values.track} />
+        <Finish team={values.team} track={values.track} reference={result.reference} repeat={result.repeat} preview={preview} />
       ) : (
         <div className="wz" ref={wizard}>
           <Stage
@@ -415,6 +462,7 @@ export default function Wizard() {
                     <p className="tpc">{values.track ? `โจทย์ใน ${values.track} เช่น ${trackTopics[values.track].join(", ")}` : ""}</p>
                   )}
                   {p.end && <Summary pages={pages} values={values} onEdit={(id) => {
+                    if (sending) return;
                     setReturning(true);
                     show(id);
                   }} />}
@@ -431,6 +479,22 @@ export default function Wizard() {
                       />
                     ))}
                   </div>
+                  {p.end && (
+                    <div className="bot">
+                      {!preview && cur === p.id && (
+                        <Turnstile
+                          siteKey={siteKey}
+                          attempt={attempt}
+                          onToken={(t) => {
+                            setToken(t);
+                            if (t) setProblem("");
+                          }}
+                          onError={() => setProblem("ตัวยืนยันกันบอททำงานไม่ได้ ตรวจอินเทอร์เน็ตหรือปิดตัวบล็อกโฆษณา แล้วโหลดหน้าใหม่")}
+                        />
+                      )}
+                      <p className="e" role="alert">{problem}</p>
+                    </div>
+                  )}
                 </section>
               ))}
             </div>

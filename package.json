@@ -7,6 +7,7 @@
     "node": ">=20.12"
   },
   "scripts": {
+    "setup": "node scripts/setup-env.js",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -14,6 +15,8 @@
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:check": "node scripts/check-db.js",
+    "db:show": "node scripts/show.js",
     "db:studio": "drizzle-kit studio",
     "export": "node scripts/export-csv.js",
     "test": "node --test"

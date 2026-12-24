@@ -7,14 +7,13 @@ export const tracks = [
   { value: "Others", tagline: "ไอเดียนอกสามสายแรก", color: "lavender" },
 ];
 
-export const grades = ["ม.5", "ม.6", "ปวช."];
+export const grades = ["ม.5", "ม.6"];
 export const minMembers = 2;
 export const maxMembers = 3;
 
 export const registerText = {
   title: "สมัครแข่ง",
   consent: "[ข้อความขอความยินยอมเก็บข้อมูลส่วนบุคคล รอผู้จัด]",
-  // ข้อความด้านล่างใช้ตอนต่อ backend (app/register/actions.js)
-  doneTitle: "ส่งใบสมัครแล้ว",
-  doneNote: "ระบบบันทึกใบสมัครของทีมคุณเรียบร้อย กรุณาเก็บภาพหน้าจอนี้ไว้",
+  // เปลี่ยนค่านี้ทุกครั้งที่แก้ข้อความยินยอม จะได้รู้ว่าแต่ละทีมยินยอมฉบับไหน
+  consentVersion: "draft-1",
 };

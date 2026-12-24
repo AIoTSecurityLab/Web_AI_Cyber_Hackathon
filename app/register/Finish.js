@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { contacts, submitConnected } from "@/content/form";
+import { contacts } from "@/content/form";
 import { dates } from "@/content/schedule";
 import { gateScene } from "@/lib/art-register";
 import { animate, OUT } from "./motion";
 
 const HTML = { __html: gateScene };
 
-export default function Finish({ team, track }) {
+export default function Finish({ team, track, reference, repeat, preview }) {
   const root = useRef(null);
   const title = useRef(null);
 
@@ -43,10 +43,12 @@ export default function Finish({ team, track }) {
     <div className="fin" ref={root}>
       <div className="ftx">
         <h1 className="d" tabIndex={-1} ref={title}>ส่งผลงานแล้ว</h1>
-        {!submitConnected && (
-          <p className="note">โหมดทดลอง: ข้อมูลยังไม่ได้ส่งถึงผู้จัด</p>
-        )}
-        <p>ทีม {team} ลงแข่งใน {track} รหัสใบสมัคร [XXXXXXXX]</p>
+        {preview && <p className="note">โหมดทดลอง: ข้อมูลยังไม่ได้ส่งถึงผู้จัด</p>}
+        {repeat && <p className="note">ระบบรับใบสมัครนี้ไว้ก่อนแล้ว การแก้ไขหลังจากนั้นไม่ถูกบันทึก</p>}
+        <p>
+          ทีม {team} ลงแข่งใน {track}
+          {reference && <> รหัสใบสมัคร <b>{reference}</b> เก็บภาพหน้าจอนี้ไว้</>}
+        </p>
         <p>ประกาศผลรอบ Online {dates.result} ทางอีเมลและในกลุ่มผู้สมัคร</p>
         <h2 className="d">ช่องทางติดต่อ</h2>
         <ul className="cn">

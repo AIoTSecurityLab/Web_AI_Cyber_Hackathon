@@ -100,6 +100,9 @@
 .rl li{min-width:0} .rl button{white-space:nowrap}
 @media (max-width:560px){.fs{grid-template-columns:1fr} .rbar .d{display:none} .rbar{justify-content:flex-end} .rbar span{width:100%;justify-content:space-between}}
 
+/* ช่องยืนยันกันบอท และข้อความเมื่อส่งไม่สำเร็จ (หน้าตรวจก่อนส่ง) */
+.bot{margin-top:18px;min-height:65px}
+
 /* โหมดทดลอง แบบร่าง และหน้าปิดรับ */
 .on1{white-space:nowrap}
 .rbar .test{display:inline-block;width:auto}

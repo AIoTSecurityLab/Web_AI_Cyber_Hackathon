@@ -54,9 +54,15 @@ test("สมาชิกคนที่ 3 ตรวจเฉพาะทีม 3
   const team = form.find((p) => p.id === "team");
   const values = { ...initialValues, team: "ทีม" };
   for (const n of [1, 2]) {
-    Object.assign(values, { [`m${n}name`]: "ก", [`m${n}sch`]: "ข", [`m${n}g`]: "ปวช.", [`m${n}mail`]: `m${n}@example.com`, [`m${n}tel`]: "081-234-5678" });
+    Object.assign(values, { [`m${n}name`]: "ก", [`m${n}sch`]: "ข", [`m${n}g`]: "ม.6", [`m${n}mail`]: `m${n}@example.com`, [`m${n}tel`]: `081-234-567${n}` });
   }
   assert.equal(isPageDone(team, values), true);
   assert.equal(isPageDone(team, { ...values, size: "3 คน" }), false);
   assert.match(checkField(field("m2mail"), { ...values, m2mail: "M1@example.com" }), /ซ้ำกับคนที่ 1/);
+});
+
+test("ชั้นปีรับแค่ ม.5 และ ม.6 แม้เป็นค่าจากแบบร่างเก่า", () => {
+  const grade = form.find((p) => p.id === "team").fields.find((f) => f.id === "m1g");
+  assert.equal(checkField(grade, { m1g: "ม.5" }), "");
+  assert.notEqual(checkField(grade, { m1g: "ปวช." }), "");
 });
