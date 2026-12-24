@@ -210,20 +210,25 @@ docker compose -f compose.server.yml --env-file .env.server --profile admin down
 
 ## ใช้ Mac หรือ Linux
 
-ลง Git และ Docker ก่อน
+### Kali, Ubuntu, Debian (มีสคริปต์ทำให้หมด)
 
-- **Mac:** สั่ง `xcode-select --install` (ได้ Git) แล้วโหลด [Docker Desktop](https://www.docker.com/products/docker-desktop/) มาติดตั้ง
-- **Ubuntu (เครื่องทดลอง):**
+สคริปต์จะเช็กเครื่อง ลง Docker สร้างรหัสผ่าน เปิดเว็บ และตรวจผลให้ ระหว่างทางมีคำถามให้ตอบไม่กี่ข้อ
 
 ```bash
-sudo apt update && sudo apt install -y git curl
-curl -fsSL https://get.docker.com -o get-docker.sh
-sudo sh get-docker.sh
+sudo apt update && sudo apt install -y git
+git clone -b backend-database-JJ-testing https://github.com/AIoTSecurityLab/Web_AI_Cyber_Hackathon.git
+cd Web_AI_Cyber_Hackathon
+bash install.sh
 ```
 
-สคริปต์นี้ Docker แนะนำให้ใช้กับเครื่องทดลองเท่านั้น เครื่องจริงให้ทำตาม [คู่มือของ Docker](https://docs.docker.com/engine/install/)
+- ไม่ต้องใส่ `sudo` หน้า `bash` สคริปต์จะขอรหัสผ่านเองเมื่อจำเป็น
+- ถ้าติดตรงไหน แก้ตามที่บอกแล้วรันใหม่ได้ รหัสและข้อมูลเดิมไม่หาย
+- อัปเดตเป็นโค้ดล่าสุด: `git pull` แล้ว `bash install.sh`
+- ถ้าเป็น VM ให้ RAM 4 GB และดิสก์ว่าง 10 GB ขึ้นไป
 
-จากนั้นทำขั้นที่ 5 ถึง 10 เหมือนกัน โดยเปลี่ยน `notepad` เป็น `nano` และบน Linux เติม `sudo` หน้าคำสั่ง `docker` ทุกบรรทัด
+### Mac
+
+สั่ง `xcode-select --install` (ได้ Git) แล้วโหลด [Docker Desktop](https://www.docker.com/products/docker-desktop/) มาติดตั้ง จากนั้นทำขั้นที่ 5 ถึง 10 เหมือน Windows โดยเปลี่ยน `notepad` เป็น `nano`
 
 ---
 

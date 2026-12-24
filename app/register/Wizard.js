@@ -9,7 +9,7 @@ import { site } from "@/content/site";
 import { trackTopics } from "@/content/tracks";
 import { clearDraft, hasDraft, loadDraft, saveDraft } from "@/lib/draft";
 import { checkField, countWords, isPageDone, isShown } from "@/lib/form-rules";
-import { clearSubmissionKey, submissionKey } from "@/lib/submission-key";
+import { clearSubmissionKey, dropExpiredKey, submissionKey } from "@/lib/submission-key";
 import { register } from "./actions";
 import Field from "./Field";
 import Finish from "./Finish";
@@ -102,6 +102,7 @@ export default function Wizard({ siteKey, preview }) {
 
   // เปิดหน้ามาแล้วมีแบบร่าง ให้พาไปขั้นที่ค้าง
   useEffect(() => {
+    dropExpiredKey();
     const draft = hasDraft() ? loadDraft() : null;
     if (draft) {
       const v = { ...initialValues, ...draft };
@@ -359,6 +360,7 @@ export default function Wizard({ siteKey, preview }) {
     setSaving(false);
     setSavedAt("");
     clearDraft();
+    clearSubmissionKey();
     setDialog("removed");
   }
 

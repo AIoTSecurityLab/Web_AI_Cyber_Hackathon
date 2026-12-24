@@ -37,6 +37,8 @@ admin/                  หน้าแอดมิน แยกจากเว�
 lib/limits.js           เพดานความยาวและกันยิงรัว
 lib/form-rules.js       กติกาตรวจข้อมูล (จำนวนคำ ลิงก์ อีเมล เบอร์โทร)
 lib/draft.js            เก็บแบบร่างในเบราว์เซอร์
+install.sh              ติดตั้งและเปิดทั้งชุดบน Kali, Ubuntu, Debian
+lib/expiry.js           อายุของแบบร่างและรหัสกันส่งซ้ำ (7 วัน หรือถึงวันปิดรับ)
 lib/registration-state.js  ตัดสินว่าอยู่ช่วงก่อนเปิด เปิดรับ หรือปิดแล้ว
 app/globals.css         สไตล์หน้าแรก
 app/register/register.css  สไตล์หน้าสมัคร
