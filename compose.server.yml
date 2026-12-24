@@ -1,0 +1,128 @@
+# ชุดสำหรับขึ้นเซิร์ฟเวอร์: เว็บ + ฐานข้อมูล อยู่ใน Docker ทั้งคู่  วิธีใช้อยู่ใน DEPLOY.md
+# ค่าทั้งหมดอ่านจาก .env.server  ไม่ต้องแก้ไฟล์นี้
+# (docker-compose.yml อีกไฟล์ ใช้ตอนพัฒนาในเครื่องด้วย npm run dev)
+name: hackathon-server
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hackathon
+      POSTGRES_PASSWORD: ${DB_SUPERUSER_PASSWORD:?ไม่พบค่าใน .env.server ดู DEPLOY.md}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?ไม่พบค่าใน .env.server}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?ไม่พบค่าใน .env.server}
+      DB_READER_PASSWORD: ${DB_READER_PASSWORD:?ไม่พบค่าใน .env.server}
+    command: ["postgres", "-c", "log_error_verbosity=terse"]
+    # ไม่เปิดพอร์ตออกนอก Docker
+    volumes:
+      - pgdata18:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    networks: [back, admin_db]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d hackathon"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  # สร้าง/อัปเดตตารางให้เองก่อนเว็บเริ่ม แล้วปิดตัว
+  migrate:
+    build: { context: ., target: tools }
+    image: hackathon-tools
+    pull_policy: build
+    command: ["npm", "run", "db:migrate"]
+    environment:
+      DATABASE_ADMIN_URL: postgres://hackathon_owner:${DB_OWNER_PASSWORD}@db:5432/hackathon
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [back]
+    logging: *logging
+
+  web:
+    build: { context: ., target: web }
+    image: hackathon-web
+    pull_policy: build
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    # เว็บได้เฉพาะรหัสบัญชี app (เพิ่มใบสมัครได้ อ่านไม่ได้)
+    environment:
+      DATABASE_URL: postgres://hackathon_app:${DB_APP_PASSWORD}@db:5432/hackathon
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?ไม่พบค่าใน .env.server}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?ไม่พบค่าใน .env.server}
+      TURNSTILE_HOSTNAME: ${TURNSTILE_HOSTNAME:-}
+      REFERENCE_SECRET: ${REFERENCE_SECRET:?ไม่พบค่าใน .env.server}
+      RATE_LIMIT_SALT: ${RATE_LIMIT_SALT:?ไม่พบค่าใน .env.server}
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-}
+      REGISTRATION_TEST: ${REGISTRATION_TEST:-}
+    # ค่าปกติเปิดให้เฉพาะในเครื่องเซิร์ฟเวอร์ ให้ reverse proxy ส่งต่อเข้ามา
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-3000}:3000"
+    networks: [front, back]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    read_only: true
+    tmpfs: ["/tmp", "/app/.next/cache"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    logging: *logging
+
+  # ใช้ดูรายชื่อและส่งออก CSV  ไม่เปิดค้างไว้
+  tools:
+    image: hackathon-tools
+    pull_policy: never
+    profiles: [tools]
+    user: "${TOOLS_UID:-1000}:${TOOLS_GID:-1000}"
+    environment:
+      DATABASE_URL: postgres://hackathon_app:${DB_APP_PASSWORD}@db:5432/hackathon
+      DATABASE_READER_URL: postgres://hackathon_reader:${DB_READER_PASSWORD}@db:5432/hackathon
+    volumes:
+      - ./exports:/app/exports
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [back]
+
+  # หน้าแอดมิน เปิดเฉพาะตอนจะใช้: ... up -d admin  ปิด: ... stop admin
+  admin:
+    image: hackathon-tools
+    pull_policy: never
+    profiles: [admin]
+    command: ["node", "admin/server.js"]
+    environment:
+      DATABASE_READER_URL: postgres://hackathon_reader:${DB_READER_PASSWORD}@db:5432/hackathon
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_BIND: 0.0.0.0
+    # เปิดเฉพาะในเครื่องนี้ ห้ามเปลี่ยนเป็น 0.0.0.0 และห้ามให้ reverse proxy ส่งต่อมา
+    ports:
+      - "127.0.0.1:4000:4000"
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [admin_db, admin_front] # คนละ network กับเว็บรับสมัคร เว็บเรียกหน้านี้ไม่ได้
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    logging: *logging
+
+networks:
+  admin_db:
+    internal: true
+  admin_front:
+  front:
+  back:
+    internal: true # ฐานข้อมูลออกอินเทอร์เน็ตไม่ได้
+
+volumes:
+  pgdata18:

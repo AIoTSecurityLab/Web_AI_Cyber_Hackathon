@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { form, initialValues } from "../content/form.js";
 import { checkField, countWords, isPageDone, videoHost } from "../lib/form-rules.js";
-import { stateAt } from "../lib/registration-state.js";
+import { isEarlyTest, stateAt } from "../lib/registration-state.js";
 
 const field = (id) => form.flatMap((p) => p.fields).find((f) => f.id === id);
 
@@ -65,4 +65,15 @@ test("ชั้นปีรับแค่ ม.5 และ ม.6 แม้เป
   const grade = form.find((p) => p.id === "team").fields.find((f) => f.id === "m1g");
   assert.equal(checkField(grade, { m1g: "ม.5" }), "");
   assert.notEqual(checkField(grade, { m1g: "ปวช." }), "");
+});
+
+test("โหมดทดลองก่อนเปิดรับ หมดผลเองเมื่อถึงวันเปิด", () => {
+  const before = Date.parse("2027-01-04T12:00:00+07:00");
+  delete process.env.REGISTRATION_TEST;
+  assert.equal(isEarlyTest(before), false);
+  process.env.REGISTRATION_TEST = "true";
+  assert.equal(isEarlyTest(before), true);
+  assert.equal(isEarlyTest(Date.parse("2027-01-05T00:00:00+07:00")), false);
+  assert.equal(isEarlyTest(Date.parse("2027-02-01T00:00:00+07:00")), false);
+  delete process.env.REGISTRATION_TEST;
 });

@@ -1,0 +1,9 @@
+# ไฟล์ที่ห้ามติดเข้าไปใน image โดยเฉพาะรหัสผ่านและข้อมูลผู้สมัคร
+.env
+.env.*
+exports
+.git
+node_modules
+.next
+*.md
+*.log

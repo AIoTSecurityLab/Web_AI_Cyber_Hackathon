@@ -137,7 +137,7 @@ erDiagram
 | superuser | ติดตั้งครั้งแรก | ไม่ใส่รหัสใน `.env` ของเว็บ |
 | `hackathon_owner` | migrate และลบข้อมูลตามกำหนด | เจ้าของตาราง ไม่ใช่ superuser |
 | `hackathon_app` | เว็บ | `INSERT` ที่ `teams`, `members`, `submissions` / `SELECT, INSERT, UPDATE, DELETE` ที่ `rate_limits` |
-| `hackathon_reader` | ส่งออก CSV | `SELECT` อย่างเดียว ยกเว้น `rate_limits` |
+| `hackathon_reader` | ส่งออก CSV และหน้าแอดมิน | `SELECT` อย่างเดียว ยกเว้น `rate_limits` |
 
 เพิ่ม `REVOKE ALL ... FROM PUBLIC` และตั้ง `statement_timeout` กับ `connection limit` ให้ `hackathon_app`
 
@@ -195,7 +195,9 @@ CLIENT_IP_HEADER
 - [x] ส่งออก CSV ฉบับผู้จัด และฉบับกรรมการ
 - [x] ลบโค้ดฟอร์มรุ่นเก่า
 - [ ] สคริปต์ลบข้อมูล และสคริปต์สำรอง/กู้คืน
-- [ ] Docker ของตัวเว็บ และ reverse proxy บนเซิร์ฟเวอร์
+- [x] Docker ของตัวเว็บ (`compose.server.yml`)
+- [x] หน้าแอดมินอ่านอย่างเดียว แยก container เปิดเฉพาะในเครื่อง มีรหัสผ่าน (`admin/`)
+- [ ] reverse proxy บนเซิร์ฟเวอร์
 - [ ] คีย์ Turnstile จริง
 
 ทดสอบแล้วในเครื่อง: เว็บอ่านข้อมูลไม่ได้ (`npm run db:check`), ชื่อทีม/อีเมล/เบอร์ซ้ำข้ามทีมถูกปฏิเสธ, ส่งซ้ำได้รหัสเดิม, พลาดกลางทางไม่มีข้อมูลค้าง

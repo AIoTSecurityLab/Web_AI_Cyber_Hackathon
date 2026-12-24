@@ -33,6 +33,7 @@ content/form.js         ขั้นตอนและช่องกรอก�
 content/ (ไฟล์อื่น)      ข้อความ สี คำถาม เกณฑ์ รางวัล Track
 app/page.js             หน้าแรก
 app/register/           หน้าสมัคร (Wizard.js คุมขั้นตอน, Stage.js คุมม้า)
+admin/                  หน้าแอดมิน แยกจากเว็บรับสมัคร (app.js ตรวจคนเข้า, views.js หน้าตา)
 lib/limits.js           เพดานความยาวและกันยิงรัว
 lib/form-rules.js       กติกาตรวจข้อมูล (จำนวนคำ ลิงก์ อีเมล เบอร์โทร)
 lib/draft.js            เก็บแบบร่างในเบราว์เซอร์
@@ -67,6 +68,8 @@ db/index.js                 การต่อฐานข้อมูล
 db/schema.js, drizzle/      โครงตารางและ migration
 db/init/01-roles.sql        สร้างบัญชี owner / app / reader
 scripts/                    setup, db:check, db:show, export
+lib/export.js               สร้าง CSV (ใช้ทั้งคำสั่ง export และหน้าแอดมิน)
+Dockerfile, compose.server.yml  ชุดรันบนเซิร์ฟเวอร์ (DEPLOY.md)
 ```
 
 สไลด์และวิดีโอเป็นลิงก์ ระบบตรวจได้แค่รูปแบบลิงก์ ตรวจสิทธิ์การเปิดดู ชนิดไฟล์ และการแก้ไฟล์หลังปิดรับไม่ได้
@@ -74,9 +77,9 @@ scripts/                    setup, db:check, db:show, export
 ## ก่อนเปิดรับสมัครจริง
 
 - [ ] ใช้คีย์ Turnstile จริง และใส่ `TURNSTILE_HOSTNAME`
-- [ ] สุ่มรหัสผ่านและค่าลับชุดใหม่บนเซิร์ฟเวอร์ (`npm run setup`)
-- [ ] ทำ Docker ของตัวเว็บ และรันหลัง reverse proxy ที่มี HTTPS แล้วตั้ง `CLIENT_IP_HEADER`
-- [ ] ไม่ใส่ `DATABASE_ADMIN_URL` และ `DATABASE_READER_URL` ใน environment ของตัวเว็บ
+- [ ] สุ่มรหัสผ่านและค่าลับชุดใหม่บนเซิร์ฟเวอร์ (ดู [DEPLOY.md](DEPLOY.md))
+- [x] Docker ของตัวเว็บ โดยตัวเว็บได้เฉพาะรหัสบัญชี app
+- [ ] รันหลัง reverse proxy ของแล็บที่มี HTTPS
 - [ ] ใส่ข้อความขอความยินยอม (PDPA) ใน `content/register.js` และเปลี่ยน `consentVersion`
 - [ ] สำรองข้อมูลอัตโนมัติ และลองกู้คืน
 - [ ] สคริปต์ลบข้อมูลภายใน 15 พ.ค. 2570

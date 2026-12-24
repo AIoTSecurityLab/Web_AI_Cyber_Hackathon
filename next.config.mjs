@@ -18,6 +18,8 @@ const csp = [
 /** @type {import('next').NextConfig} */
 export default {
   poweredByHeader: false,
+  // ใช้ตอน build ใน Docker ให้ได้ไฟล์เฉพาะที่ต้องรัน (ดู Dockerfile)
+  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   experimental: { serverActions: { bodySizeLimit: "128kb" } },
   // ตอน dev Next จะพิมพ์ข้อมูลที่ส่งเข้า Server Action ลง terminal ซึ่งมีชื่อ อีเมล เบอร์โทร จึงปิด
   logging: { serverFunctions: false },
