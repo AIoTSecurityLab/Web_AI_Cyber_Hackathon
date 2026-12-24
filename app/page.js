@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import Prize from "@/components/Prize";
 import Rounds from "@/components/Rounds";
+import ScrollMotion from "@/components/ScrollMotion";
 import SiteNav from "@/components/SiteNav";
 import SmoothScroll from "@/components/SmoothScroll";
 import Tracks from "@/components/Tracks";
@@ -27,6 +28,7 @@ export default async function Home({ searchParams }) {
         <Cta state={state} size="bar" />
       </div>
       <SmoothScroll />
+      <ScrollMotion />
     </div>
   );
 }

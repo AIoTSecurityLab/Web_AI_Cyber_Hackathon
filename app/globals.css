@@ -64,7 +64,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .fl{display:none;list-style:none;flex-wrap:wrap;gap:2px 14px;margin:0;padding:0;font-weight:600;font-size:15px}
 .facts{position:relative;z-index:3} .facts div{padding:14px 24px 16px;text-align:center} .facts b{font-size:clamp(24px,2.1vw,38px)}
 .pg{--L:max(48px,calc(50vw - 840px))} .bar .w{max-width:none;padding:0 var(--L)}
-.hz{--h:min(44svh,92vw);width:var(--h);height:var(--h);margin:0 auto}
+.hz{width:var(--h,min(44svh,92vw));height:var(--h,min(44svh,92vw));margin:0 auto}
+.hz .scan{transform:translateX(744px) scaleX(0)}
 .hz svg{display:block;width:100%;height:100%;overflow:visible}
 .caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;padding:60px;text-align:center}
 .caps p{font-size:40px} .caps br{display:none}
@@ -92,20 +93,34 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 @media (max-width:1000px){.fr{grid-template-columns:1fr 1fr} .fr article{min-height:520px} .rd{grid-template-columns:1fr} .rd .mid{flex-direction:row!important;padding:36px 0} .fqg{grid-template-columns:1fr!important;gap:36px!important}}
 @media (max-width:760px){
 .sb{position:sticky;bottom:0;z-index:20} .bar .nav{height:46px} .fqg h2 br{display:none}
-.facts{display:none} .fl{display:flex} .ht h1{font-size:17.6vw} .ht{padding-top:26px} .ht .btn{display:none} .ht .q{margin-bottom:14px}
+.facts{display:none} .fl{display:flex;max-width:360px} .ht h1{font-size:min(17.6vw,11svh)} .ht{padding-top:26px} .ht .btn{display:none} .ht .q{margin-bottom:14px}
 .fr{grid-template-columns:1fr} .fr article{display:grid;grid-template-columns:minmax(0,1fr) 38%;gap:12px;align-items:end;min-height:0;padding:0 14px 0 22px} .fr .t{padding:26px 0 18px} .fr .il{padding:0!important} .fr h3{font-size:32px} .fr .t>div{font-size:19px!important} .fr ul{font-size:16.5px;margin-top:12px} .fr li{padding-bottom:6px}
 }
-@media (prefers-reduced-motion:no-preference) and (min-height:600px){@supports (animation-timeline:view()){
+/* จอกว้างแบบไม่มี animation (ปิดการเคลื่อนไหว หรือจอเตี้ย): ข้อความซ้าย ม้าขวา */
+@media (min-width:761px){
+.stage{display:grid;grid-template-columns:minmax(0,1fr) auto;--h:clamp(260px,100svh - 200px,44vw)}
+.ht{grid-area:1/1;align-self:center;padding:44px 0 28px var(--L);container-type:inline-size} .ht h1{font-size:min(19cqi,19svh)}
+.hz{grid-area:1/2;align-self:end;margin:0 var(--L) 0 0} .facts{grid-area:2/1/3/-1} .caps{grid-area:3/1/4/-1}
+.bar .nav a{white-space:nowrap}
+}
+@media (min-width:761px) and (max-width:1000px){.bar .w{padding:0 24px} .bar .nav{gap:14px} .bar .brand{font-size:17px} .bar .nav .btn{padding:0 16px}}
+@media (max-width:760px){.bar .brand{font-size:clamp(14px,4.4vw,21px);white-space:nowrap} .sb .btn{font-size:clamp(17px,5vw,22px);padding:0 14px;white-space:nowrap}}
+
+@media (max-width:760px){.stage{--h:clamp(130px,100svh - 560px,340px)}}
+@media (max-width:760px) and (max-height:700px){.ht{padding-top:14px;padding-bottom:8px} .ht .q{font-size:18px;margin:10px 0 6px} .ht h1{font-size:min(15vw,10svh)} .fl{font-size:14px}}
+
+/* animation ตามการเลื่อน  เบราว์เซอร์ที่ไม่รองรับ animation-timeline ใช้ --at จาก components/ScrollMotion.js */
+@media (prefers-reduced-motion:no-preference) and (min-height:600px){
 @keyframes run{from{transform:translateX(16px) scaleX(-1)}to{transform:translateX(calc(100vw - 60px)) scaleX(-1)}}
-.run{animation:run linear both;animation-timeline:scroll(root)}
-#top{height:480svh;margin-top:-80px;view-timeline:--hero block}
-.stage{position:sticky;top:0;height:100svh;overflow:clip}
-.ht,.hz,.caps p,.scan,.hz .wh{animation-timeline:--hero;animation-range:contain 0% contain 100%;animation-fill-mode:both;animation-timing-function:linear;animation-duration:auto}
-.stage{--b:clamp(92px,11svh,120px)} .facts{position:absolute;left:0;right:0;bottom:0;height:var(--b);align-items:stretch} .facts div{display:flex;flex-direction:column;justify-content:center;padding:0 16px;line-height:1.3}
-.ht{position:absolute;left:var(--L);top:80px;bottom:var(--b);padding:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;animation-name:out}
+.run{animation:run 1s linear both paused;animation-delay:calc(var(--at,0) * -1s)}
+#top{height:480svh;margin-top:-80px}
+.ht,.hz,.caps p,.scan,.hz .wh{animation-duration:1s;animation-fill-mode:both;animation-timing-function:linear;animation-play-state:paused;animation-delay:calc(var(--at,0) * -1s)}
+.stage{display:block;position:sticky;top:0;height:100svh;overflow:clip;--b:clamp(92px,11svh,120px);--h:min(calc(100svh - 112px - var(--b)),42.5vw);--x:calc(100vw - var(--h) - max(0px,(var(--L) - 60px) * .35));--fx:calc(50vw - var(--x) - var(--h) * .556)}
+.facts{position:absolute;left:0;right:0;bottom:0;height:var(--b);align-items:stretch} .facts div{display:flex;flex-direction:column;justify-content:center;padding:0 16px;line-height:1.3}
+.ht{position:absolute;left:var(--L);top:80px;bottom:var(--b);align-self:auto;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;animation-name:out}
 @keyframes out{0%,5%{opacity:1;transform:none;visibility:visible}15%{opacity:0;transform:translateY(-70px);visibility:hidden}100%{opacity:0;visibility:hidden}}
-.hz{position:absolute;left:calc(50% - var(--h)/2);bottom:var(--b,0px);transform-origin:55.6% 48%;animation-name:hz;--h:min(calc(100svh - 112px - var(--b)),42.5vw)!important;--x:calc(100vw - var(--h) - max(0px,(var(--L) - 60px)*.35));left:var(--x)!important;--fx:calc(50vw - var(--x) - var(--h)*.556)}
-@keyframes hz{0%,76%{transform:none}100%{transform:translate(var(--fx),calc(var(--h)*.52 + var(--b) - 47svh)) scale(3.6)}}
+.hz{position:absolute;margin:0;left:var(--x);bottom:var(--b,0px);transform-origin:55.6% 48%;animation-name:hz}
+@keyframes hz{0%,76%{transform:none}100%{transform:translate(var(--fx),calc(var(--h) * .52 + var(--b) - 47svh)) scale(3.6)}}
 .hz .wh{transform-box:fill-box;transform-origin:center;animation-name:spin}
 @keyframes spin{0%{transform:none}76%,100%{transform:rotate(-540deg)}}
 .scan{animation-name:scan}
@@ -117,34 +132,52 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 @keyframes c1{0%,18%{opacity:0;transform:translateY(50px)}24%,36%{opacity:1;transform:none}41%,100%{opacity:0;transform:translateY(-50px)}}
 @keyframes c2{0%,43%{opacity:0;transform:translateY(50px)}49%,58%{opacity:1;transform:none}62%,100%{opacity:0;transform:translateY(-50px)}}
 @keyframes c3{0%,63%{opacity:0;transform:translateY(50px)}68%,76%{opacity:1;transform:none}82%,100%{opacity:0;transform:translateY(-50px)}}
-@media (max-width:760px){.pg{--L:22px} .stage{--b:93px} .ht{top:92px;bottom:auto;right:22px} .hz{--h:clamp(170px,100svh - 470px,360px)!important;left:calc(50vw - var(--h)/2)!important;--fx:calc(var(--h)*-.056)}}
+@media (min-width:761px){.ht{width:calc(var(--x) - var(--L) - 8px)}}
+/* แท็บเล็ตแนวตั้ง: ข้อความบน ม้ากลางจอ */
+@media (min-width:761px) and (max-width:1100px) and (orientation:portrait){
+.stage{--h:clamp(260px,100svh - 700px,70vw);--x:calc(50vw - var(--h) / 2)}
+.ht{top:92px;bottom:auto;width:calc(100vw - 2 * var(--L))} .ht h1{font-size:min(19cqi,11svh)}
+.caps{width:auto} .caps p{top:calc(80px + 5svh);translate:none}
+}
 @media (max-width:760px){
+.pg{--L:22px} .stage{--b:93px;--h:clamp(150px,100svh - 545px,340px);--x:calc(50vw - var(--h) / 2);--fx:calc(var(--h) * -.056)}
+.ht{top:92px;bottom:auto;right:22px}
 .caps{left:22px;width:auto} .caps p{top:calc(80px + 4svh);translate:none;font-size:clamp(40px,11vw,68px)}
 }
-.fr article{view-timeline:--t block}
-.roll,.beam,.enter,.unroll{animation-timeline:--t;animation-fill-mode:both;animation-duration:auto}
+@media (max-width:760px) and (max-height:680px){.ht{top:76px}}
+.roll,.beam,.enter,.unroll{animation-duration:1s;animation-fill-mode:both;animation-play-state:paused;animation-delay:calc(var(--at,0) * -1s)}
 @keyframes roll{from{transform:translateX(330px)}to{transform:none}}
-.roll{animation-name:roll;animation-timing-function:ease-out;animation-range:entry 30% entry 100%}
+.roll{animation-name:roll;animation-timing-function:ease-out}
 @keyframes beam{from{transform:rotate(-40deg)}to{transform:none}}
-.beam{transform-origin:150px 128px;animation-name:beam;animation-timing-function:linear;animation-range:entry 30% entry 100%}
+.beam{transform-origin:150px 128px;animation-name:beam;animation-timing-function:linear}
 @keyframes enter{from{transform:translateX(200px)}to{transform:none}}
-.enter{animation-name:enter;animation-timing-function:ease-out;animation-range:entry 40% cover 50%}
+.enter{animation-name:enter;animation-timing-function:ease-out}
 @keyframes unroll{from{clip-path:inset(0 0 208px 0)}to{clip-path:inset(0)}}
-.unroll{animation-name:unroll;animation-timing-function:linear;animation-range:entry 40% cover 50%}
+.unroll{animation-name:unroll;animation-timing-function:linear}
 .fr svg{overflow:hidden}
 @keyframes grow{from{transform:scale(.45)}to{transform:none}}
-.big{animation:grow linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
+.big{animation:grow 1s linear both paused;animation-delay:calc(var(--at,0) * -1s)}
 @keyframes stack{from{transform:scaleY(0)}to{transform:none}}
-.pk{view-timeline:--p block} .pk i{transform-origin:bottom;animation:stack linear both;animation-timeline:--p;animation-range:cover 1% cover 3%}
+.pk i{transform-origin:bottom;animation:stack 1s linear both paused;animation-delay:calc(var(--at,0) * -1s)}
+@supports (animation-timeline:view()){
+.run,.ht,.hz,.caps p,.scan,.hz .wh,.roll,.beam,.enter,.unroll,.big,.pk i{animation-play-state:running;animation-delay:0s}
+.run{animation-timeline:scroll(root)}
+#top{view-timeline:--hero block}
+.ht,.hz,.caps p,.scan,.hz .wh{animation-timeline:--hero;animation-range:contain 0% contain 100%}
+.fr article{view-timeline:--t block}
+.roll,.beam,.enter,.unroll{animation-timeline:--t}
+.roll,.beam{animation-range:entry 30% entry 100%} .enter,.unroll{animation-range:entry 40% cover 50%}
+.big{animation-timeline:view();animation-range:entry 0% cover 45%}
+.pk{view-timeline:--p block} .pk i{animation-timeline:--p;animation-range:cover 1% cover 3%}
 .pk i:nth-child(2){animation-range:cover 3% cover 5%}.pk i:nth-child(3){animation-range:cover 5% cover 7%}.pk i:nth-child(4){animation-range:cover 7% cover 9%}.pk i:nth-child(5){animation-range:cover 9% cover 11%}.pk i:nth-child(6){animation-range:cover 11% cover 13%}
-}}
+}
+}
 
 [hidden]{display:none!important} .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .facts{grid-template-columns:1.25fr 1.2fr 1.1fr .75fr .6fr} .facts .op1{background:var(--cyan)} .facts b{font-size:clamp(20px,1.85vw,36px);white-space:nowrap}
 .cta{display:flex;align-items:center;gap:30px;flex-wrap:wrap} .rs,.lk{border:0;border-bottom:2px solid;background:none;color:inherit;font-weight:600;font-size:19px;padding:8px 0 4px} .rs:hover{color:var(--cyan)} #reg .lk{padding:0;margin-left:14px} #reg .lk:hover{background:var(--void);color:var(--lavender)}
 .btn.no{background:var(--void)!important;color:var(--lavender);border:2px solid var(--lavender);cursor:default} .pv{background:none;border:0;color:var(--lavender);font:500 16px 'Anuphan',sans-serif;cursor:pointer;padding:10px 0} .pv:hover{color:var(--cyan)}
-@media (max-width:760px){.rs{display:none} .cta{display:contents} .fl .lg{width:100%;display:flex;gap:10px;justify-content:space-between;border-bottom:2px solid var(--purple);padding:3px 0;max-width:330px} .fl .lg b{color:var(--cyan)}}
-@media (max-width:760px) and (prefers-reduced-motion:no-preference){.hz{--h:clamp(150px,100svh - 545px,340px)!important}}
+@media (max-width:760px){.rs{display:none} .cta{display:contents} .fl .lg{flex:0 0 100%;display:flex;gap:10px;justify-content:space-between;border-bottom:2px solid var(--purple);padding:3px 0} .fl .lg b{color:var(--cyan)}}
 
 /* ส่วนที่ย้ายมาจาก style ในแท็ก */
 .brand{font-size:21px}

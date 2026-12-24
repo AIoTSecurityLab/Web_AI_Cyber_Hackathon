@@ -38,6 +38,7 @@ lib/limits.js           เพดานความยาวและกัน�
 lib/form-rules.js       กติกาตรวจข้อมูล (จำนวนคำ ลิงก์ อีเมล เบอร์โทร)
 lib/draft.js            เก็บแบบร่างในเบราว์เซอร์
 install.sh              ติดตั้งและเปิดทั้งชุดบน Kali, Ubuntu, Debian
+components/ScrollMotion.js  ทำให้ animation ตามการเลื่อนใช้ได้ในเบราว์เซอร์ที่ยังไม่รองรับ (ช่วงต้องตรงกับ globals.css)
 lib/expiry.js           อายุของแบบร่างและรหัสกันส่งซ้ำ (7 วัน หรือถึงวันปิดรับ)
 lib/registration-state.js  ตัดสินว่าอยู่ช่วงก่อนเปิด เปิดรับ หรือปิดแล้ว
 app/globals.css         สไตล์หน้าแรก
