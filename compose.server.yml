@@ -105,7 +105,7 @@ services:
       ADMIN_BIND: 0.0.0.0
     # เปิดเฉพาะในเครื่องนี้ ห้ามเปลี่ยนเป็น 0.0.0.0 และห้ามให้ reverse proxy ส่งต่อมา
     ports:
-      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:${ADMIN_PORT:-4000}:4000"
     depends_on:
       db: { condition: service_healthy }
     networks: [admin_db, admin_front] # คนละ network กับเว็บรับสมัคร เว็บเรียกหน้านี้ไม่ได้

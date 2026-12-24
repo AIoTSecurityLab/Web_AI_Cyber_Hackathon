@@ -37,7 +37,7 @@ docker compose -f compose.server.yml --env-file .env.server up -d --build
 
 ## ให้คนนอกเข้าได้ (สำหรับคนดูแล reverse proxy)
 
-ตัวเว็บไม่มี HTTPS เอง ให้ reverse proxy ของแล็บรับ HTTPS แล้วส่งต่อมาที่พอร์ต 3000
+ตัวเว็บไม่มี HTTPS เอง ให้ reverse proxy ของแล็บรับ HTTPS แล้วส่งต่อมาที่พอร์ต 3000 (หรือเลข `WEB_PORT` ถ้าเปลี่ยน)
 proxy ต้องส่ง header `Host` จริง และ `X-Forwarded-For` ตัวอย่างสำหรับ nginx
 
 ```nginx
@@ -69,6 +69,7 @@ ADMIN_PASSWORD='รหัสของคุณ'
 docker compose -f compose.server.yml --env-file .env.server up -d admin
 ```
 
+- เปลี่ยนพอร์ตได้ด้วย `ADMIN_PORT` ใน `.env.server` (ตัวอย่างด้านล่างใช้ 4000)
 - เครื่องตัวเอง: เปิด http://localhost:4000
 - บนเซิร์ฟเวอร์: ที่เครื่องของคุณพิมพ์ `ssh -L 4000:127.0.0.1:4000 ชื่อผู้ใช้@เซิร์ฟเวอร์` ค้างไว้ แล้วเปิด URL เดียวกัน
 

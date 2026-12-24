@@ -118,18 +118,48 @@ if [ -n "$fetcher" ]; then
   fi
 fi
 
-web_port=3000
-if [ -f "$ENV_FILE" ]; then web_port=$(env_get WEB_PORT); web_port=${web_port:-3000}; fi
-ours=''
-if [ -n "$HAS_DOCKER" ]; then ours=$("${DOCKER[@]}" ps --filter label=com.docker.compose.project=hackathon-server --format '{{.Label "com.docker.compose.service"}}' 2>/dev/null || true); fi
-busy() { [ -n "$(ss -Hltn "sport = :$1" 2>/dev/null)" ]; }
-if ! grep -qx web <<<"$ours" && busy "$web_port"; then
-  problems+=("พอร์ต $web_port มีโปรแกรมอื่นใช้อยู่ ดูด้วย: sudo ss -ltnp 'sport = :$web_port'")
-elif ! grep -qx admin <<<"$ours" && busy 4000; then
-  problems+=("พอร์ต 4000 มีโปรแกรมอื่นใช้อยู่ ดูด้วย: sudo ss -ltnp 'sport = :4000'")
-else ok "พอร์ต $web_port และ 4000: ใช้ได้"; fi
-
 if [ ${#problems[@]} -gt 0 ]; then die "ยังติดตั้งไม่ได้ แก้ก่อนแล้วรันใหม่ (ยังไม่ได้ติดตั้งอะไร)" "${problems[@]/#/- }"; fi
+
+web_port=3000 admin_port=4000
+if [ -f "$ENV_FILE" ]; then
+  web_port=$(env_get WEB_PORT); web_port=${web_port:-3000}
+  admin_port=$(env_get ADMIN_PORT); admin_port=${admin_port:-4000}
+fi
+
+busy() { [ -n "$(ss -Hltn "sport = :$1" 2>/dev/null)" ]; }
+
+# พอร์ตที่เว็บของเราเปิดอยู่เองไม่นับว่าชน  (พอร์ต, service)
+mine() {
+  [ -n "$HAS_DOCKER" ] && [ -n "$("${DOCKER[@]}" ps -q --filter label=com.docker.compose.project=hackathon-server \
+    --filter "label=com.docker.compose.service=$2" --filter "publish=$1" 2>/dev/null)" ]
+}
+
+owner_of() {
+  local name=''
+  [ -z "$HAS_DOCKER" ] || name=$("${DOCKER[@]}" ps --filter "publish=$1" --format '{{.Names}}' 2>/dev/null | head -n 1 || true)
+  if [ -n "$name" ]; then echo "Docker container ชื่อ $name"; return; fi
+  name=$("${SUDO[@]}" ss -Hltnp "sport = :$1" 2>/dev/null | sed -n 's/.*users:(("\([^"]*\)",pid=\([0-9]*\).*/\1 (pid \2)/p' | head -n 1 || true)
+  echo "${name:-โปรแกรมอื่น}"
+}
+
+# ถ้าพอร์ตมีคนใช้ เสนอพอร์ตว่างตัวถัดไป ผลอยู่ในตัวแปร PORT  (ชื่อ, service, พอร์ต, พอร์ตที่อีกตัวจองไว้)
+pick_port() {
+  local p=$3
+  PORT=$p
+  if [ "$p" != "$4" ] && { mine "$p" "$2" || ! busy "$p"; }; then ok "พอร์ต$1 $p: ใช้ได้"; return; fi
+  if [ "$p" = "$4" ]; then warn "พอร์ต$1 $p ซ้ำกับพอร์ตเว็บ"; else warn "พอร์ต$1 $p มี $(owner_of "$p") ใช้อยู่"; fi
+  # 4045 เป็นพอร์ตที่เบราว์เซอร์ไม่ยอมเปิด
+  while p=$((p + 1)); [ "$p" = "$4" ] || [ "$p" = 4045 ] || busy "$p"; do :; done
+  ask "ใช้พอร์ต $p แทนไหม (โปรแกรมเดิมไม่ถูกปิด)" y ||
+    die "ยังติดตั้งไม่ได้ เพราะพอร์ต $PORT ไม่ว่าง" "ปิดโปรแกรมที่ใช้พอร์ตนี้ แล้วรันใหม่"
+  PORT=$p
+}
+
+pick_port "เว็บ" web "$web_port" ""
+if [ "$PORT" != "$web_port" ] && [ -f "$ENV_FILE" ]; then warn "ถ้ามี reverse proxy ต้องแก้ให้ชี้มาที่พอร์ต $PORT"; fi
+web_port=$PORT
+pick_port "แอดมิน" admin "$admin_port" "$web_port"
+admin_port=$PORT
 
 # ---------------------------------------------------------------- 2
 step "2/6 Docker"
@@ -202,6 +232,9 @@ if [[ "$(env_get ADMIN_PASSWORD)" =~ ^(\'\'|\"\")?$ ]]; then
   ok "ตั้งรหัสหน้าแอดมินแล้ว"
 fi
 
+env_set WEB_PORT "$web_port"
+env_set ADMIN_PORT "$admin_port"
+
 # ---------------------------------------------------------------- 4
 step "4/6 สร้างและเปิดเว็บ"
 echo "  ครั้งแรกใช้เวลาหลายนาที"
@@ -213,7 +246,6 @@ compose up -d admin || die "เปิดหน้าแอดมินไม่�
 
 # ---------------------------------------------------------------- 5
 step "5/6 ตรวจผล"
-web_port=$(env_get WEB_PORT); web_port=${web_port:-3000}
 command -v curl >/dev/null || "${SUDO[@]}" apt-get install -y --no-remove curl
 page() { curl -fsS --noproxy '*' --max-time 10 "$1" 2>/dev/null; }
 wait_for() { # ชื่อ, service, url
@@ -225,7 +257,7 @@ wait_for() { # ชื่อ, service, url
   die "$1 ไม่ตอบ" "ดู log ด้านบน"
 }
 wait_for "หน้าสมัคร" web "http://127.0.0.1:$web_port/register"
-wait_for "หน้าแอดมิน" admin "http://127.0.0.1:4000/login"
+wait_for "หน้าแอดมิน" admin "http://127.0.0.1:$admin_port/login"
 
 testing=$(env_get REGISTRATION_TEST)
 html=$(page "http://127.0.0.1:$web_port/register")
@@ -243,7 +275,7 @@ if [ "$(env_get WEB_BIND)" = 0.0.0.0 ]; then
   address=$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -n 1)
   [ -z "$address" ] || echo "  จากเครื่องอื่น  http://$address:$web_port"
 fi
-echo "  หน้าแอดมิน    http://localhost:4000  (เปิดได้เฉพาะในเครื่องนี้)"
+echo "  หน้าแอดมิน    http://localhost:$admin_port  (เปิดได้เฉพาะในเครื่องนี้)"
 c="${DOCKER[*]} compose -f compose.server.yml --env-file $ENV_FILE"
 cat <<END
 
